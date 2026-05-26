@@ -10,6 +10,7 @@
 | [`Sofia-rules/`](./Sofia-rules/) | Fuente de verdad: producto, KR/funnel, componentes UI, datos, glosario, SQL, operativa |
 | [`.cursor/rules/sofia-iniciativa.mdc`](./.cursor/rules/sofia-iniciativa.mdc) | Regla Cursor: activar al **arrancar, definir o planificar** una iniciativa SOFIA |
 | [`mockups/`](./mockups/) | Prototipos HTML de flujos (opcional; Eva UI se descarga con `eva.manifest.json`) |
+| [`mockups/krs-semanal/`](./mockups/krs-semanal/) | Lectura semanal de KRs Venta en HTML — editar `semanas.json` cada semana |
 
 ## Cómo usar en Cursor
 
@@ -24,6 +25,10 @@
 - **Drivers** ≠ quick replies ≠ filtros.
 - Checkout en Despegar (no en el chat), salvo piloto explícito.
 - Copy/tono del LLM → ticket squad **Core**.
+
+## Exclusiones del workspace
+
+- **`meliplay/`** — proyecto ajeno. Ignorado en git, Cursor (`.cursorignore`) y regla `no-meliplay`. No usar nunca como contexto ni referencia.
 
 ## Mantenimiento
 

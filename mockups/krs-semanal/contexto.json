@@ -1,0 +1,103 @@
+{
+  "meta": {
+    "titulo": "KRs Squad Venta · H1 2026",
+    "periodo": "Abril – Septiembre 2026",
+    "definicion": "v3.3 oficial (desde 23-abr-2026)",
+    "ultimaSemanaCompleta": "W2026-19",
+    "actualizado": "14-may-2026",
+    "fuente": "krs-venta-h1-2026.md"
+  },
+  "mision": "El Squad Venta mide si SOFIA se convierte en canal de venta real: cuánta gente busca ahí (KR1), cuántos de esos terminan comprando (KR2), y cuántos productos tienen búsqueda integrada (KR3).",
+  "tribuVsSquad": "Los KR1/KR2/KR3 son del Squad Venta. Objetivos más amplios como % TripID o % GB atribuido son de tribu — pero se mueven cuando mejorás entrada y conversión en SOFIA.",
+  "krs": [
+    {
+      "id": "KR1",
+      "nombre": "% Searchers",
+      "pregunta": "De cada 100 que buscan en Despegar, ¿cuántos también buscan en SOFIA?",
+      "diseno": "Entry points, copy del CTA, FGUI, switch, Modo IA, sbox-auto con intención real.",
+      "formula": "Searchers SOFIA con intención ÷ buscadores Despegar (mismo producto, semana ISO)."
+    },
+    {
+      "id": "KR2",
+      "nombre": "Checkout Success",
+      "pregunta": "De quienes buscaron en SOFIA, ¿cuántos compraron en Despegar?",
+      "diseno": "Cards, filtros, insights, end-of-flow (botón comprar), experiencia post-búsqueda.",
+      "formula": "Compras confirmadas atribuidas ÷ searchers SOFIA. KR2b (7 días) es la métrica principal del semestre."
+    },
+    {
+      "id": "KR3",
+      "nombre": "Productos integrados",
+      "pregunta": "¿Cuántos productos tienen búsqueda real en SOFIA (no solo deeplink)?",
+      "diseno": "Integrar Actividades, Transfers y Autos con resultados reales en chat.",
+      "formula": "Conteo estático. Hoy: 3 de 6 (Vuelos, Hoteles, Insurance)."
+    }
+  ],
+  "intencionPorRef": [
+    {
+      "ref": "sbox-FLIGHTS / sbox-HOTELS",
+      "comportamiento": "SOFIA se abre sola en la SERP",
+      "criterio": "Requiere user_interacted=true",
+      "notaDiseno": "Alta apertura, baja intención — no contar sesiones pasivas."
+    },
+    {
+      "ref": "FGUI, switch, modeai, sem-*, orgánico",
+      "comportamiento": "El usuario eligió entrar a SOFIA",
+      "criterio": "Basta con ejecutar la tool de búsqueda",
+      "notaDiseno": "Alta intención — FGUI es el driver principal de KR1 en Vuelos."
+    }
+  ],
+  "baselines": {
+    "semana": "W2026-15",
+    "nota": "Referencia H1 antes del pico de FGUI y re-corrida v3.3.",
+    "kr1": [
+      { "producto": "Vuelos", "valor": "1,90%", "w19": "2,49%" },
+      { "producto": "Hoteles", "valor": "1,04%", "w19": "1,14%" },
+      { "producto": "Insurance", "valor": "1,16%", "w19": "2,08%" },
+      { "producto": "Actividades", "valor": "1,24%", "w19": "2,22%" }
+    ],
+    "kr2b": [
+      { "producto": "Vuelos", "valor": "3,22%", "w19": "3,38%", "esMain": true },
+      { "producto": "Hoteles", "valor": "1,51%", "w19": "1,19%", "esMain": true },
+      { "producto": "Insurance", "valor": "21,35%", "w19": "23,08%", "esMain": true },
+      { "producto": "Actividades", "valor": "2,06%", "w19": "3,69%", "esMain": true }
+    ],
+    "kr3": { "valor": "3", "w19": "3" }
+  },
+  "tripidBridge": {
+    "titulo": "Cómo tus iniciativas empujan el objetivo tribal",
+    "texto": "TripID bruto ≈ KR1 × KR2 (simplificado). Si mejorás entry points (KR1) y post-búsqueda (KR2), movés % TripID. Una iniciativa que impacta ambos tiene efecto multiplicador.",
+    "calibracionMar2026": {
+      "tripIdBrutoVenta": "9,0%",
+      "tripIdNetoVenta": "3,0%",
+      "overlapVenta": "67% (solo ~33% del bruto es neto tribal)"
+    }
+  },
+  "funnel": [
+    { "paso": "S0–S1", "que": "Tráfico y CTR al entry point", "kr": "KR1" },
+    { "paso": "S3", "que": "Tool de búsqueda ejecutada", "kr": "KR1" },
+    { "paso": "S4–S5", "que": "Interacción con resultados + click comprar", "kr": "KR2" },
+    { "paso": "S6", "que": "Compra confirmada en Despegar", "kr": "KR2" }
+  ],
+  "productos": [
+    { "nombre": "Vuelos", "tool": "flight-search", "enKr": true, "integracion": "Búsqueda real" },
+    { "nombre": "Hoteles", "tool": "search_hotels_on_destination", "enKr": true, "integracion": "Búsqueda + detalle" },
+    { "nombre": "Insurance", "tool": "search_insurances", "enKr": true, "integracion": "Búsqueda real" },
+    { "nombre": "Actividades", "tool": "search_activities_on_destination", "enKr": true, "integracion": "Deeplink (en KR, no integrado KR3)" },
+    { "nombre": "Autos", "tool": "search_cars_on_destination", "enKr": false, "integracion": "Deeplink" },
+    { "nombre": "Transfers", "tool": "search_transfers", "enKr": false, "integracion": "Deeplink" }
+  ],
+  "caveats": [
+    "KR2b (7 días rolling) es la métrica main de conversión — KR2a es complemento semanal.",
+    "Las compras tardan ~5–6 días en aparecer: la semana en curso siempre viene incompleta.",
+    "Insurance y Actividades tienen poco volumen — mirá tendencia de varias semanas.",
+    "Insurance/Actividades usan gate passthrough en KR2 (sin EOF estricto) — CVR puede estar levemente inflada.",
+    "Serie KR2 Hoteles comparable desde ~jun 2026 (cambio de gate EOF en mar-2026).",
+    "Comparar semanas con variación relativa: +8,7%, no “0,2 puntos”."
+  ],
+  "queriesOficiales": [
+    "kr1-pct-searchers-v3-intentional.sql",
+    "kr2-v3c-prep-tmp-tables.sql (correr antes de KR2)",
+    "kr2a-cvr-semana-v3c-intentional.sql",
+    "kr2b-cvr-7d-v3c-intentional.sql"
+  ]
+}

@@ -1,0 +1,1263 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>SOFIA · Cómo vienen los KRs — lectura semanal</title>
+  <style>
+    :root {
+      --bg: #f4f6fb;
+      --surface: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --line: #e2e8f0;
+      --brand: #4300d2;
+      --brand-soft: #ede9fe;
+      --green: #059669;
+      --green-soft: #d1fae5;
+      --yellow: #d97706;
+      --yellow-soft: #fef3c7;
+      --red: #dc2626;
+      --red-soft: #fee2e2;
+      --radius: 12px;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 8px 24px rgba(15, 23, 42, 0.04);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+    }
+
+    .wrap {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 24px 16px 64px;
+    }
+
+    header {
+      margin-bottom: 28px;
+    }
+
+    .eyebrow {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--brand);
+      margin: 0 0 6px;
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      font-size: clamp(1.6rem, 4vw, 2rem);
+      line-height: 1.2;
+    }
+
+    .subtitle {
+      margin: 0;
+      color: var(--muted);
+      font-size: 1rem;
+      max-width: 52ch;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      margin: 20px 0 28px;
+      padding: 14px 16px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+
+    .toolbar label {
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .toolbar select {
+      font: inherit;
+      padding: 8px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      background: #fff;
+      min-width: 220px;
+    }
+
+    .badge-week {
+      font-size: 12px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--brand-soft);
+      color: var(--brand);
+      font-weight: 600;
+    }
+
+    .badge-partial {
+      background: var(--yellow-soft);
+      color: var(--yellow);
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 20px 22px;
+      margin-bottom: 18px;
+    }
+
+    .card h2 {
+      margin: 0 0 4px;
+      font-size: 1.15rem;
+    }
+
+    .card .lead {
+      margin: 0 0 16px;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .summary-card {
+      border-left: 4px solid var(--brand);
+    }
+
+    .summary-card.semaforo-verde { border-left-color: var(--green); }
+    .summary-card.semaforo-amarillo { border-left-color: var(--yellow); }
+    .summary-card.semaforo-rojo { border-left-color: var(--red); }
+
+    .summary-title {
+      font-size: 1.25rem;
+      font-weight: 700;
+      margin: 0 0 10px;
+    }
+
+    .summary-text {
+      margin: 0;
+      font-size: 1.05rem;
+    }
+
+    .kr-block {
+      scroll-margin-top: 16px;
+    }
+
+    .kr-tag {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: var(--brand-soft);
+      color: var(--brand);
+      margin-bottom: 8px;
+    }
+
+    .plain-box {
+      background: #f8fafc;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 12px 14px;
+      margin-bottom: 16px;
+      font-size: 0.95rem;
+    }
+
+    .plain-box strong { color: var(--text); }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.92rem;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--line);
+      vertical-align: top;
+    }
+
+    th {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      background: #f8fafc;
+    }
+
+    tr:last-child td { border-bottom: none; }
+
+    .metric {
+      font-size: 1.2rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .trend {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .trend-up { background: var(--green-soft); color: var(--green); }
+    .trend-flat { background: #f1f5f9; color: var(--muted); }
+    .trend-warn { background: var(--yellow-soft); color: var(--yellow); }
+
+    .product-note {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .benchmark-bar {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    @media (max-width: 600px) {
+      .benchmark-bar { grid-template-columns: 1fr; }
+    }
+
+    .benchmark-item {
+      text-align: center;
+      padding: 12px;
+      background: #f8fafc;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+    }
+
+    .benchmark-item .val {
+      font-size: 1.3rem;
+      font-weight: 700;
+      display: block;
+    }
+
+    .benchmark-item .lbl {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .kr3-visual {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .kr3-count {
+      font-size: 2.5rem;
+      font-weight: 800;
+      color: var(--brand);
+      line-height: 1;
+    }
+
+    .kr3-count span {
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .pill-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .pill {
+      font-size: 12px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--green-soft);
+      color: var(--green);
+      font-weight: 600;
+    }
+
+    .pill.backlog {
+      background: #f1f5f9;
+      color: var(--muted);
+    }
+
+    .initiatives {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+
+    .initiatives li {
+      padding: 12px 0;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .initiatives li:last-child { border-bottom: none; }
+
+    .init-name {
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .init-meta {
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    .alert-list {
+      margin: 0;
+      padding-left: 18px;
+    }
+
+    .alert-list li {
+      margin-bottom: 8px;
+      color: #92400e;
+    }
+
+    .context-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 12px;
+    }
+
+    .context-item {
+      padding: 12px;
+      background: #f8fafc;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+    }
+
+    .context-item .val {
+      font-weight: 700;
+      font-size: 1.1rem;
+    }
+
+    .context-item .meta {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .toc {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+
+    .toc a {
+      font-size: 13px;
+      color: var(--brand);
+      text-decoration: none;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--brand-soft);
+      background: #fff;
+    }
+
+    .toc a:hover { background: var(--brand-soft); }
+
+    .howto details {
+      margin-bottom: 10px;
+    }
+
+    .howto summary {
+      cursor: pointer;
+      font-weight: 600;
+      padding: 8px 0;
+    }
+
+    .howto p, .howto ul {
+      margin: 8px 0;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    footer {
+      margin-top: 32px;
+      padding-top: 16px;
+      border-top: 1px solid var(--line);
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    footer a { color: var(--brand); }
+
+    .context-official {
+      border-top: 3px solid var(--brand);
+    }
+
+    .context-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .context-meta span {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #f1f5f9;
+      color: var(--muted);
+    }
+
+    .kr-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 12px;
+      margin: 16px 0;
+    }
+
+    .kr-card-mini {
+      padding: 14px;
+      background: #f8fafc;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+    }
+
+    .kr-card-mini h3 {
+      margin: 0 0 6px;
+      font-size: 0.95rem;
+    }
+
+    .kr-card-mini p {
+      margin: 0 0 8px;
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    .kr-card-mini .diseno {
+      font-size: 0.85rem;
+      padding-top: 8px;
+      border-top: 1px dashed var(--line);
+    }
+
+    .kr-card-mini .diseno strong {
+      color: var(--brand);
+    }
+
+    .funnel-steps {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .funnel-step {
+      padding: 10px;
+      background: var(--brand-soft);
+      border-radius: 8px;
+      font-size: 0.85rem;
+    }
+
+    .funnel-step .paso {
+      font-weight: 700;
+      color: var(--brand);
+      font-size: 0.75rem;
+    }
+
+    .ref-table td:first-child {
+      font-weight: 600;
+      font-size: 0.88rem;
+    }
+
+    .sub-h3 {
+      margin: 20px 0 8px;
+      font-size: 0.95rem;
+    }
+
+    .baseline-highlight {
+      color: var(--green);
+      font-weight: 600;
+    }
+
+    .baseline-compare {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 10px;
+    }
+
+    @media (max-width: 700px) {
+      .baseline-compare { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <p class="eyebrow">Squad Venta · SOFIA</p>
+      <h1>Cómo vienen los KRs</h1>
+      <p class="subtitle">
+        Lectura semanal en lenguaje simple. Elegí la semana y revisá qué está yendo bien, qué está quieto y qué conviene no interpretar de más.
+      </p>
+    </header>
+
+    <div class="toolbar">
+      <label for="week-select">Semana:</label>
+      <select id="week-select" aria-label="Elegir semana"></select>
+      <span id="week-dates" class="badge-week"></span>
+      <span id="week-status"></span>
+    </div>
+
+    <nav class="toc" aria-label="Secciones">
+      <a href="#contexto-oficial">Contexto oficial</a>
+      <a href="#resumen">Resumen semana</a>
+      <a href="#kr1">KR1 · Entrada</a>
+      <a href="#kr2">KR2 · Conversión</a>
+      <a href="#kr3">KR3 · Productos</a>
+      <a href="#objetivos-tribu">Objetivos tribu</a>
+      <a href="#iniciativas">Iniciativas</a>
+      <a href="#alertas">Alertas</a>
+    </nav>
+
+    <section id="contexto-oficial" class="card context-official" aria-live="polite">
+      <p class="lead">Cargando contexto oficial…</p>
+    </section>
+
+    <main id="content">
+      <section class="card" id="loading">
+        <p>Cargando datos de la semana…</p>
+      </section>
+    </main>
+
+    <section class="card howto" id="como-leer">
+      <h2>Guía rápida</h2>
+      <p class="lead">Resumen de lectura. El detalle oficial está arriba en <a href="#contexto-oficial">Contexto oficial</a>.</p>
+      <details open>
+        <summary>¿Qué es cada KR?</summary>
+        <ul>
+          <li><strong>KR1 — Searchers:</strong> ¿Cuánta gente que ya busca en Despegar también busca en SOFIA? Si sube, estamos ganando visibilidad y entrada al canal.</li>
+          <li><strong>KR2 — Checkout success:</strong> De los que ya buscaron en SOFIA, ¿cuántos compraron? Es la calidad de la experiencia después de la búsqueda.</li>
+          <li><strong>KR3 — Productos:</strong> Cuántos tipos de producto se pueden buscar de verdad en SOFIA (hoy 3 de 6).</li>
+        </ul>
+      </details>
+      <details>
+        <summary>KR2a vs KR2b — ¿cuál miro?</summary>
+        <p><strong>KR2b (7 días)</strong> es el número oficial del semestre: cuenta compras hasta 7 días después de la búsqueda. <strong>KR2a</strong> corta en la semana calendario — útil para ver el pulso semanal, pero puede quedar “incompleto” por el delay de compras.</p>
+      </details>
+      <details>
+        <summary>Cómo comparar semana a semana</summary>
+        <p>Decí “subió 8,7%” (variación relativa), no “subió 0,2 puntos”. La semana en curso siempre viene incompleta: compará la última semana <em>cerrada</em> con la anterior.</p>
+      </details>
+      <details>
+        <summary>Cómo actualizar los datos</summary>
+        <p>Editá <code>semanas.json</code> en esta carpeta (o usá <code>./open.sh</code> para ver cambios al recargar).</p>
+      </details>
+    </section>
+
+    <footer>
+      Datos: <code>krs-venta-h1-2026.md</code> + lectura semanal · Actualizá <code>semanas.json</code> cada lunes
+    </footer>
+  </div>
+
+  <script type="application/json" id="contexto-data">
+{
+  "meta": {
+    "titulo": "KRs Squad Venta · H1 2026",
+    "periodo": "Abril – Septiembre 2026",
+    "definicion": "v3.3 oficial (desde 23-abr-2026)",
+    "ultimaSemanaCompleta": "W2026-19",
+    "actualizado": "14-may-2026",
+    "fuente": "krs-venta-h1-2026.md"
+  },
+  "mision": "El Squad Venta mide si SOFIA se convierte en canal de venta real: cuánta gente busca ahí (KR1), cuántos de esos terminan comprando (KR2), y cuántos productos tienen búsqueda integrada (KR3).",
+  "tribuVsSquad": "Los KR1/KR2/KR3 son del Squad Venta. Objetivos más amplios como % TripID o % GB atribuido son de tribu — pero se mueven cuando mejorás entrada y conversión en SOFIA.",
+  "krs": [
+    {
+      "id": "KR1",
+      "nombre": "% Searchers",
+      "pregunta": "De cada 100 que buscan en Despegar, ¿cuántos también buscan en SOFIA?",
+      "diseno": "Entry points, copy del CTA, FGUI, switch, Modo IA, sbox-auto con intención real.",
+      "formula": "Searchers SOFIA con intención ÷ buscadores Despegar (mismo producto, semana ISO)."
+    },
+    {
+      "id": "KR2",
+      "nombre": "Checkout Success",
+      "pregunta": "De quienes buscaron en SOFIA, ¿cuántos compraron en Despegar?",
+      "diseno": "Cards, filtros, insights, end-of-flow (botón comprar), experiencia post-búsqueda.",
+      "formula": "Compras confirmadas atribuidas ÷ searchers SOFIA. KR2b (7 días) es la métrica principal del semestre."
+    },
+    {
+      "id": "KR3",
+      "nombre": "Productos integrados",
+      "pregunta": "¿Cuántos productos tienen búsqueda real en SOFIA (no solo deeplink)?",
+      "diseno": "Integrar Actividades, Transfers y Autos con resultados reales en chat.",
+      "formula": "Conteo estático. Hoy: 3 de 6 (Vuelos, Hoteles, Insurance)."
+    }
+  ],
+  "intencionPorRef": [
+    {
+      "ref": "sbox-FLIGHTS / sbox-HOTELS",
+      "comportamiento": "SOFIA se abre sola en la SERP",
+      "criterio": "Requiere user_interacted=true",
+      "notaDiseno": "Alta apertura, baja intención — no contar sesiones pasivas."
+    },
+    {
+      "ref": "FGUI, switch, modeai, sem-*, orgánico",
+      "comportamiento": "El usuario eligió entrar a SOFIA",
+      "criterio": "Basta con ejecutar la tool de búsqueda",
+      "notaDiseno": "Alta intención — FGUI es el driver principal de KR1 en Vuelos."
+    }
+  ],
+  "baselines": {
+    "semana": "W2026-15",
+    "nota": "Referencia H1 antes del pico de FGUI y re-corrida v3.3.",
+    "kr1": [
+      { "producto": "Vuelos", "valor": "1,90%", "w19": "2,49%" },
+      { "producto": "Hoteles", "valor": "1,04%", "w19": "1,14%" },
+      { "producto": "Insurance", "valor": "1,16%", "w19": "2,08%" },
+      { "producto": "Actividades", "valor": "1,24%", "w19": "2,22%" }
+    ],
+    "kr2b": [
+      { "producto": "Vuelos", "valor": "3,22%", "w19": "3,38%", "esMain": true },
+      { "producto": "Hoteles", "valor": "1,51%", "w19": "1,19%", "esMain": true },
+      { "producto": "Insurance", "valor": "21,35%", "w19": "23,08%", "esMain": true },
+      { "producto": "Actividades", "valor": "2,06%", "w19": "3,69%", "esMain": true }
+    ],
+    "kr3": { "valor": "3", "w19": "3" }
+  },
+  "tripidBridge": {
+    "titulo": "Cómo tus iniciativas empujan el objetivo tribal",
+    "texto": "TripID bruto ≈ KR1 × KR2 (simplificado). Si mejorás entry points (KR1) y post-búsqueda (KR2), movés % TripID. Una iniciativa que impacta ambos tiene efecto multiplicador.",
+    "calibracionMar2026": {
+      "tripIdBrutoVenta": "9,0%",
+      "tripIdNetoVenta": "3,0%",
+      "overlapVenta": "67% (solo ~33% del bruto es neto tribal)"
+    }
+  },
+  "funnel": [
+    { "paso": "S0–S1", "que": "Tráfico y CTR al entry point", "kr": "KR1" },
+    { "paso": "S3", "que": "Tool de búsqueda ejecutada", "kr": "KR1" },
+    { "paso": "S4–S5", "que": "Interacción con resultados + click comprar", "kr": "KR2" },
+    { "paso": "S6", "que": "Compra confirmada en Despegar", "kr": "KR2" }
+  ],
+  "productos": [
+    { "nombre": "Vuelos", "tool": "flight-search", "enKr": true, "integracion": "Búsqueda real" },
+    { "nombre": "Hoteles", "tool": "search_hotels_on_destination", "enKr": true, "integracion": "Búsqueda + detalle" },
+    { "nombre": "Insurance", "tool": "search_insurances", "enKr": true, "integracion": "Búsqueda real" },
+    { "nombre": "Actividades", "tool": "search_activities_on_destination", "enKr": true, "integracion": "Deeplink (en KR, no integrado KR3)" },
+    { "nombre": "Autos", "tool": "search_cars_on_destination", "enKr": false, "integracion": "Deeplink" },
+    { "nombre": "Transfers", "tool": "search_transfers", "enKr": false, "integracion": "Deeplink" }
+  ],
+  "caveats": [
+    "KR2b (7 días rolling) es la métrica main de conversión — KR2a es complemento semanal.",
+    "Las compras tardan ~5–6 días en aparecer: la semana en curso siempre viene incompleta.",
+    "Insurance y Actividades tienen poco volumen — mirá tendencia de varias semanas.",
+    "Insurance/Actividades usan gate passthrough en KR2 (sin EOF estricto) — CVR puede estar levemente inflada.",
+    "Serie KR2 Hoteles comparable desde ~jun 2026 (cambio de gate EOF en mar-2026).",
+    "Comparar semanas con variación relativa: +8,7%, no “0,2 puntos”."
+  ],
+  "queriesOficiales": [
+    "kr1-pct-searchers-v3-intentional.sql",
+    "kr2-v3c-prep-tmp-tables.sql (correr antes de KR2)",
+    "kr2a-cvr-semana-v3c-intentional.sql",
+    "kr2b-cvr-7d-v3c-intentional.sql"
+  ]
+}
+
+</script>
+  <script type="application/json" id="semanas-data">
+[
+  {
+    "id": "W2026-19",
+    "label": "Semana 19 · 2026",
+    "fechas": "4 al 10 de mayo",
+    "esCompleta": true,
+    "resumen": {
+      "titulo": "Entran más en Vuelos, pero todavía compran poco",
+      "texto": "Esta semana KR1 en Vuelos subió fuerte gracias al botón FGUI en la página de resultados. KR2 casi no se movió: quien entra todavía convierte poco comparado con lo que hace la industria con chatbots. KR3 sigue en 3 de 6 productos.",
+      "semaforo": "amarillo"
+    },
+    "kr1": {
+      "explicacion": "De cada 100 personas que buscan vuelos/hoteles/etc. en Despegar, ¿cuántas también hacen una búsqueda real en SOFIA?",
+      "productos": [
+        {
+          "nombre": "Vuelos",
+          "valor": "2,49%",
+          "wow": "+8,7%",
+          "wowRef": "2,29% la semana anterior",
+          "tendencia": "up",
+          "nota": "Mejor semana del trimestre. El AB de FGUI (\"Buscar con SOFIA\") empuja: +31% vs antes del experimento."
+        },
+        {
+          "nombre": "Hoteles",
+          "valor": "1,14%",
+          "wow": "Estable",
+          "wowRef": "Rango habitual 1,0–1,5%",
+          "tendencia": "flat",
+          "nota": "Sin cambio relevante. Falta escala en entry points de alta intención."
+        },
+        {
+          "nombre": "Actividades",
+          "valor": "2,22%",
+          "wow": "Estable",
+          "wowRef": "~2,2% desde semana 17",
+          "tendencia": "flat",
+          "nota": "Comportamiento predecible."
+        },
+        {
+          "nombre": "Insurance",
+          "valor": "2,08%",
+          "wow": "Volátil",
+          "wowRef": "Pocos datos",
+          "tendencia": "warn",
+          "nota": "El volumen es chico: un día raro mueve mucho el porcentaje."
+        }
+      ]
+    },
+    "kr2": {
+      "explicacion": "De quienes ya buscaron en SOFIA, ¿cuántos terminaron comprando en Despegar? KR2b (7 días) es el número oficial del semestre.",
+      "productos": [
+        {
+          "nombre": "Vuelos",
+          "kr2a": "3,11%",
+          "kr2b": "3,38%",
+          "tendencia": "flat",
+          "nota": "Benchmark industria con chatbot: ~12,3%. Estamos en ~3,4% — hay mucho margen de mejora en la experiencia post-búsqueda."
+        },
+        {
+          "nombre": "Hoteles",
+          "kr2a": "1,19%",
+          "kr2b": "1,19%",
+          "tendencia": "flat",
+          "nota": "Similar a sitios travel (2–4%). Serie comparable recién desde junio 2026."
+        },
+        {
+          "nombre": "Actividades",
+          "kr2a": "3,62%",
+          "kr2b": null,
+          "tendencia": "flat",
+          "nota": "Sin KR2b publicado esta semana."
+        },
+        {
+          "nombre": "Insurance",
+          "kr2a": "21,98%",
+          "kr2b": null,
+          "tendencia": "warn",
+          "nota": "Número alto pero con pocos casos — no usar para decisiones grandes."
+        }
+      ],
+      "benchmark": {
+        "sofia": "3,4%",
+        "industria": "12,3%",
+        "gap": "3,6×"
+      }
+    },
+    "kr3": {
+      "activos": 3,
+      "total": 6,
+      "listaActivos": ["Vuelos", "Hoteles", "Insurance"],
+      "backlog": ["Transfers", "Autos", "Actividades"],
+      "nota": "Sin cambios esta semana."
+    },
+    "contexto": {
+      "tripId": { "actual": "~30%", "meta": "45%" },
+      "gbSofia": { "actual": "~3,6%", "meta": "7%" },
+      "gbDiario": "~600–800 compras/día atribuidas a SOFIA"
+    },
+    "iniciativas": [
+      {
+        "nombre": "FGUI — Buscar con SOFIA (Vuelos)",
+        "kr": "KR1",
+        "estado": "AB 50%",
+        "impacto": "+31% searchers vs baseline; engagement post-búsqueda ~52%"
+      },
+      {
+        "nombre": "Hotel Card Design",
+        "kr": "KR2",
+        "estado": "AB 50%",
+        "impacto": "CVR de punta a punta +33% direccional"
+      },
+      {
+        "nombre": "Secciones Vuelos / Hoteles",
+        "kr": "KR2",
+        "estado": "En diseño",
+        "impacto": "Todavía no en producción"
+      },
+      {
+        "nombre": "SOFIA Insights (tips pre-cards)",
+        "kr": "KR2",
+        "estado": "Research",
+        "impacto": "Apunta a mejorar interacción post-búsqueda (S4–S5)"
+      }
+    ],
+    "alertas": [
+      "La semana del 1° de mayo distorsiona Vuelos — comparar con cuidado.",
+      "Las compras tardan ~5–6 días en aparecer: los últimos días de la semana pueden verse en cero.",
+      "Insurance y Actividades tienen poco volumen — mirar tendencia de varias semanas, no solo una."
+    ]
+  },
+  {
+    "id": "W2026-18",
+    "label": "Semana 18 · 2026",
+    "fechas": "27 abr al 3 may",
+    "esCompleta": true,
+    "resumen": {
+      "titulo": "Semana con feriado — Vuelos un poco más bajo",
+      "texto": "El 1° de mayo achicó el denominador de buscadores en Vuelos. KR1 en Vuelos quedó en 2,29%. KR2 estable. Usar esta semana como referencia WoW para W19, no como tendencia de largo plazo.",
+      "semaforo": "amarillo"
+    },
+    "kr1": {
+      "explicacion": "De cada 100 personas que buscan en Despegar, ¿cuántas también buscan en SOFIA?",
+      "productos": [
+        {
+          "nombre": "Vuelos",
+          "valor": "2,29%",
+          "wow": "—",
+          "wowRef": "Semana con feriado",
+          "tendencia": "flat",
+          "nota": "Base de comparación para W19."
+        },
+        {
+          "nombre": "Hoteles",
+          "valor": "~1,1%",
+          "wow": "Estable",
+          "wowRef": "",
+          "tendencia": "flat",
+          "nota": ""
+        }
+      ]
+    },
+    "kr2": {
+      "explicacion": "Conversión de searchers SOFIA a compra confirmada.",
+      "productos": [
+        {
+          "nombre": "Vuelos",
+          "kr2a": "~3,0%",
+          "kr2b": "~3,2%",
+          "tendencia": "flat",
+          "nota": "Estimado de referencia — completar con dashboard cuando esté disponible."
+        }
+      ],
+      "benchmark": {
+        "sofia": "~3,2%",
+        "industria": "12,3%",
+        "gap": "3,8×"
+      }
+    },
+    "kr3": {
+      "activos": 3,
+      "total": 6,
+      "listaActivos": ["Vuelos", "Hoteles", "Insurance"],
+      "backlog": ["Transfers", "Autos", "Actividades"],
+      "nota": "Sin cambios."
+    },
+    "contexto": {
+      "tripId": { "actual": "~30%", "meta": "45%" },
+      "gbSofia": { "actual": "~3,6%", "meta": "7%" },
+      "gbDiario": "~600–800 compras/día"
+    },
+    "iniciativas": [],
+    "alertas": [
+      "Semana cortada por feriado — no sacar conclusiones fuertes de Vuelos."
+    ]
+  }
+]
+
+</script>
+  <script>
+    let SEMANAS = [];
+    let CONTEXTO = null;
+
+    async function loadJson(file, embedId) {
+      if (location.protocol !== "file:") {
+        try {
+          const res = await fetch(file, { cache: "no-store" });
+          if (res.ok) return res.json();
+        } catch (_) { /* fallback */ }
+      }
+      const el = document.getElementById(embedId);
+      if (el?.textContent.trim()) return JSON.parse(el.textContent);
+      throw new Error(`No se pudo cargar ${file}`);
+    }
+
+    async function loadSemanas() {
+      return loadJson("semanas.json", "semanas-data");
+    }
+
+    async function loadContexto() {
+      return loadJson("contexto.json", "contexto-data");
+    }
+
+    const select = document.getElementById("week-select");
+    const content = document.getElementById("content");
+    const contextoEl = document.getElementById("contexto-oficial");
+    const weekDates = document.getElementById("week-dates");
+    const weekStatus = document.getElementById("week-status");
+
+    function showError(msg) {
+      content.innerHTML = `
+        <section class="card" style="border-color:#fca5a5;background:#fef2f2">
+          <h2>No se pudieron cargar los datos</h2>
+          <p>${msg}</p>
+          <p style="margin-top:12px"><strong>Opción rápida:</strong> en la terminal, desde esta carpeta:</p>
+          <pre style="background:#fff;padding:12px;border-radius:8px;overflow:auto">./open.sh</pre>
+          <p>O: <code>python3 -m http.server 8767</code> y abrí <a href="http://localhost:8767">http://localhost:8767</a></p>
+        </section>`;
+    }
+
+    function trendClass(t) {
+      if (t === "up") return "trend-up";
+      if (t === "warn") return "trend-warn";
+      return "trend-flat";
+    }
+
+    function trendLabel(t, wow) {
+      if (wow) return wow;
+      if (t === "up") return "Sube";
+      if (t === "warn") return "Ojo";
+      return "Estable";
+    }
+
+    function semaforoClass(s) {
+      return "semaforo-" + (s || "amarillo");
+    }
+
+    function renderContexto(ctx) {
+      if (!ctx || !contextoEl) return;
+
+      const krCards = (ctx.krs || []).map((k) => `
+        <div class="kr-card-mini">
+          <span class="kr-tag">${k.id}</span>
+          <h3>${k.nombre}</h3>
+          <p>${k.pregunta}</p>
+          <div class="diseno"><strong>Diseño mueve:</strong> ${k.diseno}</div>
+        </div>
+      `).join("");
+
+      const baselinesKr1 = (ctx.baselines?.kr1 || []).map((r) => `
+        <tr>
+          <td>${r.producto}</td>
+          <td>${r.valor}</td>
+          <td class="baseline-highlight">${r.w19 || "—"}</td>
+        </tr>
+      `).join("");
+
+      const baselinesKr2 = (ctx.baselines?.kr2b || []).map((r) => `
+        <tr>
+          <td>${r.producto}</td>
+          <td>${r.valor}</td>
+          <td class="baseline-highlight">${r.w19 || "—"}</td>
+        </tr>
+      `).join("");
+
+      const refs = (ctx.intencionPorRef || []).map((r) => `
+        <tr>
+          <td>${r.ref}</td>
+          <td>${r.comportamiento}</td>
+          <td>${r.criterio}</td>
+          <td>${r.notaDiseno}</td>
+        </tr>
+      `).join("");
+
+      const funnel = (ctx.funnel || []).map((f) => `
+        <div class="funnel-step">
+          <div class="paso">${f.paso} · ${f.kr}</div>
+          <div>${f.que}</div>
+        </div>
+      `).join("");
+
+      const productos = (ctx.productos || []).map((p) => `
+        <tr>
+          <td>${p.nombre}</td>
+          <td><code>${p.tool}</code></td>
+          <td>${p.integracion}</td>
+          <td>${p.enKr ? "En KRs" : "Fuera KR3"}</td>
+        </tr>
+      `).join("");
+
+      contextoEl.innerHTML = `
+        <span class="kr-tag">Contexto oficial</span>
+        <h2>${ctx.meta?.titulo || "KRs Squad Venta"}</h2>
+        <div class="context-meta">
+          <span>${ctx.meta?.periodo || ""}</span>
+          <span>${ctx.meta?.definicion || ""}</span>
+          <span>Última semana completa: ${ctx.meta?.ultimaSemanaCompleta || ""}</span>
+        </div>
+        <p class="summary-text">${ctx.mision || ""}</p>
+        <p class="product-note">${ctx.tribuVsSquad || ""}</p>
+
+        <h3 class="sub-h3">Los 3 KRs — qué miden y qué toca diseño</h3>
+        <div class="kr-cards">${krCards}</div>
+
+        <h3 class="sub-h3">Baselines H1 (${ctx.baselines?.semana || "W15"}) vs W19 actual</h3>
+        <p class="product-note">${ctx.baselines?.nota || ""}</p>
+        <div class="baseline-compare">
+          <div>
+            <strong>KR1 % Searchers</strong>
+            <table class="ref-table">
+              <thead><tr><th>Producto</th><th>Baseline</th><th>W19</th></tr></thead>
+              <tbody>${baselinesKr1}</tbody>
+            </table>
+          </div>
+          <div>
+            <strong>KR2b (7d) ★ main</strong>
+            <table class="ref-table">
+              <thead><tr><th>Producto</th><th>Baseline</th><th>W19</th></tr></thead>
+              <tbody>${baselinesKr2}</tbody>
+            </table>
+          </div>
+        </div>
+
+        <h3 class="sub-h3">Intención por entry point (afecta cómo leés KR1)</h3>
+        <table class="ref-table">
+          <thead><tr><th>Ref</th><th>Comportamiento</th><th>Cuenta en KR1 si…</th><th>Nota diseño</th></tr></thead>
+          <tbody>${refs}</tbody>
+        </table>
+
+        <h3 class="sub-h3">${ctx.tripidBridge?.titulo || "TripID"}</h3>
+        <div class="plain-box">${ctx.tripidBridge?.texto || ""}</div>
+        <div class="context-grid">
+          <div class="context-item">
+            <div class="val">${ctx.tripidBridge?.calibracionMar2026?.tripIdBrutoVenta || "—"}</div>
+            <div class="meta">TripID bruto Venta (mar 2026)</div>
+          </div>
+          <div class="context-item">
+            <div class="val">${ctx.tripidBridge?.calibracionMar2026?.tripIdNetoVenta || "—"}</div>
+            <div class="meta">TripID neto tribal</div>
+          </div>
+          <div class="context-item">
+            <div class="val">${ctx.tripidBridge?.calibracionMar2026?.overlapVenta || "—"}</div>
+            <div class="meta">Overlap con otros squads</div>
+          </div>
+        </div>
+
+        <h3 class="sub-h3">Funnel S0→S6 (dónde vive cada decisión de diseño)</h3>
+        <div class="funnel-steps">${funnel}</div>
+
+        <h3 class="sub-h3">Productos medidos</h3>
+        <table class="ref-table">
+          <thead><tr><th>Producto</th><th>Tool</th><th>Integración</th><th>Estado</th></tr></thead>
+          <tbody>${productos}</tbody>
+        </table>
+
+        <h3 class="sub-h3">Reglas de lectura (del doc oficial)</h3>
+        <ul class="alert-list" style="color:var(--muted)">
+          ${(ctx.caveats || []).map((c) => `<li style="color:var(--muted)">${c}</li>`).join("")}
+        </ul>
+      `;
+    }
+
+    function renderKr1(kr1) {
+      if (!kr1?.productos?.length) return "<p>Sin datos esta semana.</p>";
+      const rows = kr1.productos.map((p) => `
+        <tr>
+          <td><strong>${p.nombre}</strong></td>
+          <td><span class="metric">${p.valor}</span></td>
+          <td>
+            <span class="trend ${trendClass(p.tendencia)}">${trendLabel(p.tendencia, p.wow)}</span>
+            ${p.wowRef ? `<div class="product-note">${p.wowRef}</div>` : ""}
+          </td>
+          <td>${p.nota || "—"}</td>
+        </tr>
+      `).join("");
+      return `
+        <div class="plain-box">${kr1.explicacion}</div>
+        <table>
+          <thead>
+            <tr>
+              <th>Producto</th>
+              <th>% searchers</th>
+              <th>vs semana anterior</th>
+              <th>Qué significa</th>
+            </tr>
+          </thead>
+          <tbody>${rows}</tbody>
+        </table>
+      `;
+    }
+
+    function renderKr2(kr2) {
+      if (!kr2?.productos?.length) return "<p>Sin datos esta semana.</p>";
+      const rows = kr2.productos.map((p) => `
+        <tr>
+          <td><strong>${p.nombre}</strong></td>
+          <td>${p.kr2a || "—"}</td>
+          <td><strong>${p.kr2b || "—"}</strong></td>
+          <td>
+            <span class="trend ${trendClass(p.tendencia)}">${trendLabel(p.tendencia)}</span>
+            ${p.nota ? `<div class="product-note">${p.nota}</div>` : ""}
+          </td>
+        </tr>
+      `).join("");
+      const bench = kr2.benchmark ? `
+        <div class="benchmark-bar">
+          <div class="benchmark-item">
+            <span class="val">${kr2.benchmark.sofia}</span>
+            <span class="lbl">SOFIA Vuelos (KR2b)</span>
+          </div>
+          <div class="benchmark-item">
+            <span class="val">${kr2.benchmark.industria}</span>
+            <span class="lbl">Industria chatbot</span>
+          </div>
+          <div class="benchmark-item">
+            <span class="val">${kr2.benchmark.gap}</span>
+            <span class="lbl">Brecha (potencial)</span>
+          </div>
+        </div>
+      ` : "";
+      return `
+        <div class="plain-box">${kr2.explicacion}</div>
+        <table>
+          <thead>
+            <tr>
+              <th>Producto</th>
+              <th>KR2a (sem. ISO)</th>
+              <th>KR2b (7 días) ★</th>
+              <th>Lectura</th>
+            </tr>
+          </thead>
+          <tbody>${rows}</tbody>
+        </table>
+        ${bench}
+      `;
+    }
+
+    function renderKr3(kr3) {
+      if (!kr3) return "";
+      return `
+        <div class="plain-box">
+          Cuántos productos de viaje se pueden buscar de verdad en SOFIA. Meta del squad: sumar Transfers, Autos y Actividades.
+        </div>
+        <div class="kr3-visual">
+          <div class="kr3-count">${kr3.activos}<span> / ${kr3.total}</span></div>
+          <div>
+            <div><strong>Activos:</strong></div>
+            <div class="pill-list">
+              ${kr3.listaActivos.map((x) => `<span class="pill">${x}</span>`).join("")}
+            </div>
+            <div style="margin-top:10px"><strong>En backlog:</strong></div>
+            <div class="pill-list">
+              ${kr3.backlog.map((x) => `<span class="pill backlog">${x}</span>`).join("")}
+            </div>
+            ${kr3.nota ? `<p class="product-note" style="margin-top:12px">${kr3.nota}</p>` : ""}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderIniciativas(list) {
+      if (!list?.length) {
+        return "<p class=\"lead\">Sin iniciativas cargadas para esta semana.</p>";
+      }
+      return `<ul class="initiatives">${list.map((i) => `
+        <li>
+          <div class="init-name">${i.nombre}</div>
+          <div class="init-meta">${i.kr} · ${i.estado} — ${i.impacto}</div>
+        </li>
+      `).join("")}</ul>`;
+    }
+
+    function renderSemana(data) {
+      weekDates.textContent = data.fechas;
+      weekStatus.innerHTML = data.esCompleta
+        ? ""
+        : '<span class="badge-week badge-partial">Semana en curso (parcial)</span>';
+
+      content.innerHTML = `
+        <section class="card summary-card ${semaforoClass(data.resumen?.semaforo)}" id="resumen">
+          <span class="kr-tag">Resumen de la semana</span>
+          <h2 class="summary-title">${data.resumen?.titulo || "Sin resumen"}</h2>
+          <p class="summary-text">${data.resumen?.texto || ""}</p>
+        </section>
+
+        <section class="card kr-block" id="kr1">
+          <span class="kr-tag">KR1</span>
+          <h2>Más gente que entra a buscar</h2>
+          <p class="lead">Problema de distribución: que quien ya busca en Despegar también use SOFIA.</p>
+          ${renderKr1(data.kr1)}
+        </section>
+
+        <section class="card kr-block" id="kr2">
+          <span class="kr-tag">KR2</span>
+          <h2>Mejor conversión post-búsqueda</h2>
+          <p class="lead">Problema de calidad: que quien buscó en SOFIA termine comprando.</p>
+          ${renderKr2(data.kr2)}
+        </section>
+
+        <section class="card kr-block" id="kr3">
+          <span class="kr-tag">KR3</span>
+          <h2>Más productos integrados</h2>
+          ${renderKr3(data.kr3)}
+        </section>
+
+        <section class="card" id="objetivos-tribu">
+          <h2>Objetivos del semestre (tribu)</h2>
+          <p class="lead">No son KRs del squad, pero explican por qué importan KR1 y KR2.</p>
+          <div class="context-grid">
+            <div class="context-item">
+              <div class="val">${data.contexto?.tripId?.actual} → ${data.contexto?.tripId?.meta}</div>
+              <div class="meta">% TripID (viajes con conversación SOFIA)</div>
+            </div>
+            <div class="context-item">
+              <div class="val">${data.contexto?.gbSofia?.actual} → ${data.contexto?.gbSofia?.meta}</div>
+              <div class="meta">% GB atribuido a SOFIA</div>
+            </div>
+            <div class="context-item">
+              <div class="val">${data.contexto?.gbDiario || "—"}</div>
+              <div class="meta">Orden de magnitud diario</div>
+            </div>
+          </div>
+        </section>
+
+        <section class="card" id="iniciativas">
+          <h2>Qué está moviendo la aguja</h2>
+          <p class="lead">Iniciativas activas y su relación con cada KR.</p>
+          ${renderIniciativas(data.iniciativas)}
+        </section>
+
+        <section class="card" id="alertas" style="background:#fffbeb;border-color:#fde68a">
+          <h2>Antes de sacar conclusiones</h2>
+          <ul class="alert-list">
+            ${(data.alertas || []).map((a) => `<li>${a}</li>`).join("")}
+          </ul>
+        </section>
+      `;
+    }
+
+    async function init() {
+      try {
+        [SEMANAS, CONTEXTO] = await Promise.all([loadSemanas(), loadContexto()]);
+        renderContexto(CONTEXTO);
+      } catch (err) {
+        showError(String(err.message || err));
+        return;
+      }
+
+      if (!SEMANAS.length) {
+        showError("El archivo de datos está vacío.");
+        return;
+      }
+
+      select.innerHTML = "";
+      SEMANAS.forEach((s, i) => {
+        const opt = document.createElement("option");
+        opt.value = i;
+        opt.textContent = `${s.label} (${s.fechas})`;
+        select.appendChild(opt);
+      });
+
+      select.onchange = () => renderSemana(SEMANAS[Number(select.value)]);
+      renderSemana(SEMANAS[0]);
+    }
+
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", init);
+    } else {
+      init();
+    }
+  </script>
+</body>
+</html>
