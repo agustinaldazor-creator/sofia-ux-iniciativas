@@ -1,0 +1,24 @@
+# Otros proyectos en el mismo workspace local
+meliplay/
+
+# Eva UI generado (descargar con mockups/eva.manifest.json)
+mockups/eva/
+mockups/eva-package.tar.gz
+
+# Temp / tooling
+.figma_mcp_batch/
+.figma-assets/
+.terminal_dump*
+_*.json
+_*.txt
+_stdout*
+_emit_args*
+
+# OS / IDE
+.DS_Store
+.idea/
+*.swp
+
+# No es contexto SOFIA
+tripid-vivo.html
+contexto-sofia-producto.txt

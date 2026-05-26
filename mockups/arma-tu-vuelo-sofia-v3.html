@@ -1,0 +1,1340 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>SOFIA — Arma tu vuelo · v3 lista + confirmar</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --accent: #4300d2;
+      --accent-soft: #ede9fe;
+      --leg2: #0d9488;
+      --leg2-soft: #ccfbf1;
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --text: #0f172a;
+      --body: #334155;
+      --muted: #64748b;
+      --green: #16a34a;
+      --red: #dc2626;
+      --border: #e2e8f0;
+      --bot-bubble: #f8fafc;
+      --user-bubble: #4300d2;
+      --radius: 14px;
+      --radius-sm: 10px;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Rubik, system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--body);
+      min-height: 100vh;
+      line-height: 1.45;
+    }
+
+    .shell {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 20px 16px 48px;
+      display: grid;
+      grid-template-columns: 280px 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (max-width: 900px) {
+      .shell { grid-template-columns: 1fr; }
+      .side { order: 2; }
+    }
+
+    .side {
+      position: sticky;
+      top: 16px;
+      background: var(--surface);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+      font-size: 13px;
+    }
+
+    .side h2 { margin: 0 0 8px; font-size: 14px; color: var(--text); }
+    .side ul { margin: 0; padding-left: 18px; color: var(--muted); }
+    .side li { margin-bottom: 6px; }
+
+    .badge-dev {
+      display: inline-block;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 8px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+
+    .chat-wrap {
+      background: var(--surface);
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      min-height: 82vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .chat-header {
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .chat-header h1 { margin: 0; font-size: 17px; font-weight: 600; color: var(--text); }
+    .chat-header .sub { font-size: 12px; color: var(--muted); width: 100%; margin-top: 2px; }
+
+    .btn-ghost {
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--accent);
+      background: transparent;
+      border: 1px solid var(--border);
+      padding: 8px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .btn-ghost:hover { background: var(--accent-soft); border-color: transparent; }
+
+    .thread {
+      flex: 1;
+      padding: 0 18px 18px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      background: linear-gradient(180deg, #eef2f7 0%, var(--surface) 100px);
+    }
+
+    /* Tablero SOFIA — esencia: conversación + artefacto visual compartido */
+    .trip-board {
+      position: sticky;
+      top: 0;
+      z-index: 8;
+      margin: 0 -18px;
+      padding: 14px 18px 12px;
+      background: linear-gradient(180deg, rgba(255,255,255,0.98) 60%, rgba(255,255,255,0.88));
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .trip-board-title {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    /* v3: barra de pasos compacta (sustituye el tablero de dos celdas) */
+    .step-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px 12px;
+      margin-bottom: 8px;
+    }
+
+    .step-pill {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 7px 14px;
+      border-radius: 999px;
+      border: 2px solid var(--border);
+      background: #f8fafc;
+      color: var(--muted);
+      transition: background 0.2s, border-color 0.2s, color 0.2s;
+    }
+
+    .step-pill.waiting { border-style: dashed; opacity: 0.55; }
+    .step-pill.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent);
+      animation: step-pulse 2s ease-in-out infinite;
+    }
+
+    .step-pill.active.leg2 {
+      border-color: var(--leg2);
+      background: var(--leg2-soft);
+      color: #0f766e;
+    }
+
+    .step-pill.done {
+      border-color: var(--green);
+      background: #ecfdf5;
+      color: #166534;
+    }
+
+    @keyframes step-pulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(67, 0, 210, 0.12); }
+      50% { box-shadow: 0 0 0 4px rgba(67, 0, 210, 0.08); }
+    }
+
+    .step-caption {
+      font-size: 12px;
+      color: var(--body);
+      margin: 0;
+      max-width: 520px;
+      line-height: 1.4;
+    }
+
+    .row { display: flex; flex-direction: column; gap: 8px; max-width: 100%; }
+    .row.user { align-items: flex-end; }
+
+    .bubble {
+      max-width: min(100%, 520px);
+      padding: 12px 14px;
+      border-radius: var(--radius);
+      font-size: 14px;
+    }
+
+    .bubble.bot {
+      background: var(--bot-bubble);
+      border: 1px solid var(--border);
+      color: var(--body);
+      align-self: flex-start;
+    }
+
+    .bubble.user {
+      background: var(--user-bubble);
+      color: #fff;
+      align-self: flex-end;
+    }
+
+    .bubble strong { color: var(--text); }
+
+    /* Insight SOFIA — capa de IA contextual (no reemplaza cards) */
+    .sofia-insight {
+      max-width: min(100%, 520px);
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      background: linear-gradient(135deg, #faf5ff 0%, #f0f9ff 100%);
+      border: 1px solid #e9d5ff;
+      font-size: 13px;
+      color: var(--body);
+    }
+
+    .sofia-insight .tag {
+      flex-shrink: 0;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      color: #fff;
+      background: var(--accent);
+      padding: 4px 7px;
+      border-radius: 6px;
+    }
+
+    /* Carril de tramo — ancho completo del hilo para comparar cards en fila */
+    .tramo-wrap { width: 100%; max-width: 100%; }
+    .tramo-rail {
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      padding: 10px 0 2px 12px;
+      margin-bottom: 8px;
+      border-left: 4px solid var(--accent);
+      background: rgba(67, 0, 210, 0.04);
+    }
+
+    .tramo-rail.leg-2 {
+      border-left-color: var(--leg2);
+      background: rgba(13, 148, 136, 0.06);
+    }
+
+    .tramo-head {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 6px;
+    }
+
+    .tramo-rail.leg-2 .tramo-head { color: var(--leg2); }
+
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+
+    .chip {
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 500;
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--accent);
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+
+    .chip:hover:not(:disabled) { background: var(--accent-soft); border-color: transparent; }
+    .chip:disabled { opacity: 0.45; cursor: not-allowed; }
+    .chip.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .chip.primary:hover:not(:disabled) { filter: brightness(1.05); }
+
+    /* v3: lista vertical + barra de confirmación (sin scroll horizontal en opciones) */
+    .compare-hint {
+      font-size: 11px;
+      color: var(--muted);
+      margin: 0 0 10px 2px;
+      font-weight: 500;
+      max-width: 520px;
+      line-height: 1.35;
+    }
+
+    .leg-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-width: min(100%, 520px);
+    }
+
+    .leg-option {
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      gap: 12px;
+      width: 100%;
+      padding: 12px 14px;
+      border: 2px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+      box-shadow: var(--shadow);
+      cursor: pointer;
+      font-family: inherit;
+      text-align: left;
+      transition: border-color 0.15s, box-shadow 0.15s, background 0.15s;
+    }
+
+    .leg-option:hover {
+      border-color: #c4b5fd;
+      background: #fafaff;
+    }
+
+    .leg-option.selected {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+      background: #faf5ff;
+    }
+
+    .tramo-rail.leg-2 .leg-option.selected {
+      border-color: var(--leg2);
+      box-shadow: 0 0 0 3px var(--leg2-soft);
+      background: #f0fdfa;
+    }
+
+    .lo-radio {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      border: 2px solid #cbd5e1;
+      position: relative;
+      flex-shrink: 0;
+    }
+
+    .leg-option.selected .lo-radio {
+      border-color: var(--accent);
+      background: var(--accent);
+    }
+
+    .leg-option.selected .lo-radio::after {
+      content: "";
+      position: absolute;
+      left: 4px;
+      top: 4px;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #fff;
+    }
+
+    .tramo-rail.leg-2 .leg-option.selected .lo-radio {
+      border-color: var(--leg2);
+      background: var(--leg2);
+    }
+
+    .lo-air {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+      font-size: 14px;
+      color: var(--text);
+    }
+
+    .lo-air .airline-dot {
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      display: grid;
+      place-items: center;
+      font-size: 11px;
+      font-weight: 700;
+      color: #fff;
+      flex-shrink: 0;
+    }
+
+    .lo-mid {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .lo-meta {
+      font-size: 12px;
+      color: var(--body);
+      line-height: 1.35;
+    }
+
+    .lo-price {
+      flex-shrink: 0;
+      text-align: right;
+      min-width: 92px;
+    }
+
+    .price-main { font-size: 16px; font-weight: 700; color: var(--text); }
+    .price-delta { font-size: 11px; color: var(--muted); margin-top: 3px; line-height: 1.25; }
+    .price-delta.up { color: var(--red); }
+    .price-delta.down { color: var(--green); }
+
+    .lo-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-top: 2px;
+    }
+
+    .leg-footer {
+      position: sticky;
+      bottom: 0;
+      z-index: 6;
+      margin: 14px -4px -6px;
+      padding: 12px 4px 4px;
+      background: linear-gradient(180deg, rgba(255,255,255,0) 0%, #fff 28%);
+    }
+
+    .btn-confirm {
+      width: 100%;
+      max-width: 520px;
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 600;
+      padding: 14px 18px;
+      border-radius: 12px;
+      border: none;
+      background: var(--accent);
+      color: #fff;
+      cursor: pointer;
+      transition: filter 0.15s, opacity 0.15s;
+    }
+
+    .btn-confirm:hover:not(:disabled) { filter: brightness(1.06); }
+    .btn-confirm:disabled {
+      opacity: 0.38;
+      cursor: not-allowed;
+    }
+
+    .tramo-rail.leg-2 .btn-confirm:not(:disabled) {
+      background: var(--leg2);
+    }
+
+    .driver {
+      font-size: 11px; font-weight: 600; padding: 3px 8px; border-radius: 6px;
+      background: #ecfdf5; color: #047857;
+    }
+    .driver.speed { background: #eff6ff; color: #1d4ed8; }
+    .driver.bag { background: #fffbeb; color: #b45309; }
+    .driver.spon { background: #faf5ff; color: #7c3aed; }
+
+    .callout {
+      max-width: min(100%, 520px);
+      background: #fff7ed;
+      border: 1px solid #fed7aa;
+      color: #9a3412;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+    }
+
+    /* Itinerario combinado — componente visual (recap) */
+    .combo-visual-wrap {
+      max-width: min(100%, 520px);
+      align-self: flex-start;
+    }
+
+    .combo-visual {
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      box-shadow: 0 8px 28px rgba(15, 23, 42, 0.08);
+      background: var(--surface);
+    }
+
+    .cv-total {
+      background: linear-gradient(120deg, #4300d2 0%, #6b3dff 55%, #0d9488 100%);
+      color: #fff;
+      padding: 16px 18px 18px;
+      text-align: center;
+    }
+
+    .cv-total-label {
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      opacity: 0.88;
+      margin-bottom: 6px;
+    }
+
+    .cv-total-amount {
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: 1.1;
+    }
+
+    .cv-total-meta {
+      font-size: 12px;
+      opacity: 0.9;
+      margin-top: 8px;
+    }
+
+    .cv-legs {
+      display: flex;
+      flex-direction: row;
+      align-items: stretch;
+      min-height: 140px;
+    }
+
+    @media (max-width: 480px) {
+      .cv-legs { flex-direction: column; min-height: 0; }
+    }
+
+    .cv-leg {
+      flex: 1;
+      padding: 16px 14px 18px;
+      position: relative;
+    }
+
+    .cv-leg--ida {
+      background: linear-gradient(180deg, #faf5ff 0%, #fff 100%);
+      border-right: 1px solid var(--border);
+    }
+
+    .cv-leg--vuelta {
+      background: linear-gradient(180deg, #f0fdfa 0%, #fff 100%);
+    }
+
+    @media (max-width: 480px) {
+      .cv-leg--ida { border-right: none; border-bottom: 1px solid var(--border); }
+    }
+
+    .cv-leg-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+
+    .cv-leg--ida .cv-leg-tag { color: var(--accent); }
+    .cv-leg--vuelta .cv-leg-tag { color: var(--leg2); }
+
+    .cv-air {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .cv-dot {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      font-size: 12px;
+      font-weight: 800;
+      color: #fff;
+      flex-shrink: 0;
+    }
+
+    .cv-air-name {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.2;
+    }
+
+    .cv-ap {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+
+    .cv-ap-code {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--text);
+      letter-spacing: -0.02em;
+    }
+
+    .cv-ap-time {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .cv-leg--vuelta .cv-ap-time { color: var(--leg2); }
+
+    .cv-route-line {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 4px;
+      line-height: 1.35;
+    }
+
+    .cv-bridge {
+      width: 44px;
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: #f8fafc;
+      border-left: 1px solid var(--border);
+      border-right: 1px solid var(--border);
+      padding: 8px 0;
+    }
+
+    @media (max-width: 480px) {
+      .cv-bridge {
+        width: 100%;
+        flex-direction: row;
+        border-left: none;
+        border-right: none;
+        border-top: 1px solid var(--border);
+        border-bottom: 1px solid var(--border);
+        padding: 10px 12px;
+      }
+    }
+
+    .cv-bridge-line {
+      flex: 1;
+      width: 2px;
+      background: linear-gradient(180deg, var(--accent), var(--leg2));
+      border-radius: 2px;
+      min-height: 24px;
+    }
+
+    @media (max-width: 480px) {
+      .cv-bridge-line {
+        width: auto;
+        height: 2px;
+        min-height: 0;
+        min-width: 32px;
+        flex: 1;
+        background: linear-gradient(90deg, var(--accent), var(--leg2));
+      }
+    }
+
+    .cv-plane {
+      font-size: 18px;
+      line-height: 1;
+      padding: 6px 0;
+    }
+
+    .cv-strip {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 12px;
+      background: #f1f5f9;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    footer.note { text-align: center; font-size: 12px; color: var(--muted); margin-top: 16px; }
+  </style>
+</head>
+<body class="proto-v3">
+  <div class="shell">
+    <aside class="side">
+      <span class="badge-dev">Variante C — recomendada para chat</span>
+      <h2>Por qué v3 (distinta a v1 y v2)</h2>
+      <ul>
+        <li><strong>Sin carrusel horizontal</strong>: todo el scroll es vertical del chat (mejor en mobile y accesibilidad).</li>
+        <li><strong>Lista + confirmación explícita</strong>: primero elegís una fila, después tocás <em>Confirmar</em> — menos errores por un tap accidental.</li>
+        <li><strong>Barra de pasos compacta</strong> en lugar del tablero grande de dos celdas: mismo estado mental, menos altura.</li>
+        <li>Ideal si priorizás claridad y control sobre “comparar muchas mini-cards a la vez”.</li>
+      </ul>
+    </aside>
+
+    <main class="chat-wrap">
+      <header class="chat-header">
+        <div>
+          <h1>SOFIA <span style="font-weight:400;color:var(--muted);font-size:13px">· v3 lista</span></h1>
+          <div class="sub" id="stepLabel">Modo: elegir cómo ver los resultados</div>
+        </div>
+        <button type="button" class="btn-ghost" id="btnReset">Reiniciar demo</button>
+      </header>
+
+      <div class="thread" id="thread"></div>
+    </main>
+  </div>
+
+  <footer class="note">Mockup v3 (lista + confirmar) — sin backend. Compará con <code>arma-tu-vuelo-sofia.html</code> (v1) y <code>arma-tu-vuelo-sofia-v2.html</code> (v2).</footer>
+
+  <script>
+(function () {
+  const cheapestTotal = 167280;
+
+  const combinedFlights = [
+    { id: 'c1', airline: 'Flybondi', code: 'FB', color: '#f6c000', drivers: ['Más barato'], price: 167280, route: 'AEP → BRC · directo · 2 h 15 m', time: '05:40 – 07:55' },
+    { id: 'c2', airline: 'JetSMART', code: 'JZ', color: '#e85d04', drivers: ['Promocionado'], price: 196200, route: 'EZE → BRC · directo · 2 h 25 m', time: '14:50 – 17:15' },
+    { id: 'c3', airline: 'Aerolíneas', code: 'AR', color: '#0369a1', drivers: ['Más rápido'], price: 214500, route: 'AEP → BRC · directo · 2 h 05 m', time: '08:10 – 10:15' },
+    { id: 'c4', airline: 'Flybondi', code: 'FB', color: '#f6c000', drivers: ['Valija'], price: 189900, route: 'EZE → BRC · 1 escala · 4 h 10 m', time: '13:15 – 17:25' },
+  ];
+
+  const outboundFlights = [
+    { id: 'o1', airline: 'Flybondi', code: 'FB', color: '#f6c000', price: 83640, route: 'AEP → BRC · directo · 2 h 15 m', time: '05:40 – 07:55' },
+    { id: 'o2', airline: 'JetSMART', code: 'JZ', color: '#e85d04', price: 101520, route: 'EZE → BRC · directo · 2 h 25 m', time: '14:50 – 17:15', tag: 'Promocionado' },
+    { id: 'o3', airline: 'Flybondi', code: 'FB', color: '#f6c000', price: 83819, route: 'EZE → BRC · directo · 2 h 20 m', time: '13:15 – 15:35' },
+  ];
+
+  const inboundFlights = [
+    { id: 'i1', airline: 'Flybondi', code: 'FB', color: '#f6c000', legPrice: 83640, route: 'BRC → EZE · directo · 2 h 05 m', time: '10:00 – 12:05' },
+    { id: 'i2', airline: 'Flybondi', code: 'FB', color: '#f6c000', legPrice: 101887, route: 'BRC → AEP · directo · 2 h 05 m', time: '16:55 – 19:00' },
+    { id: 'i3', airline: 'Aerolíneas', code: 'AR', color: '#0369a1', legPrice: 107094, route: 'BRC → AEP · directo · 1 h 55 m', time: '11:30 – 13:25' },
+  ];
+
+  const fmt = (n) => '$ ' + n.toLocaleString('es-AR');
+
+  const thread = document.getElementById('thread');
+  const stepLabel = document.getElementById('stepLabel');
+
+  let state = {
+    phase: 'gate',
+    outbound: null,
+    inbound: null,
+  };
+
+  function el(tag, cls, html) {
+    const e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (html != null) e.innerHTML = html;
+    return e;
+  }
+
+  function scrollBottom() {
+    thread.scrollTop = thread.scrollHeight;
+  }
+
+  function setStep(text) {
+    stepLabel.textContent = text;
+  }
+
+  /** v3: barra de pasos + leyenda (menos altura que el tablero de dos celdas) */
+  function renderTripBoard({ show, idaFocus, vueltaFocus, idaDone, vueltaDone }) {
+    const existing = thread.querySelector('.trip-board');
+    if (existing) existing.remove();
+
+    if (!show) return;
+
+    let cap = '';
+    let c1 = 'step-pill waiting';
+    let c2 = 'step-pill waiting';
+
+    if (!idaDone) {
+      c1 = 'step-pill active';
+      c2 = 'step-pill waiting';
+      cap = 'Elegí una opción de <strong>ida</strong> en la lista y confirmá abajo. La vuelta se habilita recién después.';
+    } else if (!vueltaDone) {
+      c1 = 'step-pill done';
+      c2 = 'step-pill active leg2';
+      cap =
+        'Ida cerrada: <strong>' +
+        state.outbound.airline +
+        '</strong>, ' +
+        state.outbound.time +
+        '. Ahora elegí la <strong>vuelta</strong> y confirmá.';
+    } else {
+      c1 = 'step-pill done';
+      c2 = 'step-pill done';
+      const tot = state.outbound.price + state.inbound.legPrice;
+      cap = 'Ambos tramos listos. Total estimado <strong>' + fmt(tot) + '</strong>. Revisá el resumen en el chat.';
+    }
+
+    const wrap = el('div', 'trip-board');
+    wrap.innerHTML =
+      '<div class="trip-board-title">Progreso del armado (v3)</div>' +
+      '<div class="step-bar">' +
+      '<span class="' +
+      c1 +
+      '">1 · Ida</span>' +
+      '<span style="color:var(--muted)">→</span>' +
+      '<span class="' +
+      c2 +
+      '">2 · Vuelta</span>' +
+      '</div>' +
+      '<p class="step-caption">' +
+      cap +
+      '</p>';
+
+    thread.insertBefore(wrap, thread.firstChild);
+  }
+
+  function renderBubble(text, who) {
+    const row = el('div', 'row ' + (who === 'user' ? 'user' : ''));
+    const b = el('div', 'bubble ' + (who === 'user' ? 'user' : 'bot'));
+    b.innerHTML = text;
+    row.appendChild(b);
+    thread.appendChild(row);
+    scrollBottom();
+  }
+
+  function renderInsight(text) {
+    const row = el('div', 'row');
+    const box = el('div', 'sofia-insight');
+    box.innerHTML = '<span class="tag">SOFIA</span><div>' + text + '</div>';
+    row.appendChild(box);
+    thread.appendChild(row);
+    scrollBottom();
+  }
+
+  function renderChips(items, onPick) {
+    const row = el('div', 'row');
+    const wrap = el('div', 'chips');
+    items.forEach(({ label, primary, disabled }) => {
+      const btn = el('button', 'chip' + (primary ? ' primary' : ''), label);
+      btn.type = 'button';
+      if (disabled) btn.disabled = true;
+      btn.addEventListener('click', () => onPick(label));
+      wrap.appendChild(btn);
+    });
+    row.appendChild(wrap);
+    thread.appendChild(row);
+    scrollBottom();
+  }
+
+  function renderFlightCards(flights, { mode, legClass, onSelect, outboundPrice, showDeltaBase }) {
+    const wrap = el('div', 'row');
+    const rail = el('div', 'tramo-wrap');
+    const railInner = el('div', 'tramo-rail ' + (legClass || ''));
+    const head =
+      legClass === 'leg-2'
+        ? 'Paso 2 de 2 · Vuelta'
+        : mode === 'combined'
+          ? 'Opciones ida + vuelta (cerrado)'
+          : 'Paso 1 de 2 · Ida';
+    railInner.appendChild(el('div', 'tramo-head', head));
+    railInner.appendChild(
+      el(
+        'div',
+        'compare-hint',
+        mode === 'combined'
+          ? 'Tocá una fila para resaltarla y confirmá abajo. Los badges son drivers (por qué destacamos la opción).'
+          : 'Compará en vertical: tocá una fila y usá <strong>Confirmar</strong> abajo — así evitamos elegir un vuelo de un solo toque por error.'
+      )
+    );
+
+    const list = el('div', 'leg-list');
+    let picked = null;
+
+    function splitTimes(timeStr) {
+      const parts = String(timeStr).split(/\s*[–—-]\s*/);
+      return { dep: (parts[0] || '').trim(), arr: (parts[1] || '').trim() };
+    }
+
+    function splitRoute(routeStr) {
+      const bits = String(routeStr).split(/\s*·\s*/);
+      if (bits.length < 2) return { path: '', rest: routeStr };
+      return { path: bits[0] || '', rest: bits.slice(1).join(' · ') };
+    }
+
+    const btnLabel =
+      mode === 'combined'
+        ? 'Continuar con esta opción'
+        : legClass === 'leg-2'
+          ? 'Confirmar esta vuelta'
+          : 'Confirmar esta ida';
+
+    const buttons = [];
+
+    flights.forEach((f) => {
+      const total = mode === 'inbound' && outboundPrice != null ? outboundPrice + f.legPrice : f.price;
+      const delta = mode === 'inbound' && showDeltaBase != null ? total - showDeltaBase : null;
+      const t = splitTimes(f.time);
+      const r = splitRoute(f.route);
+      const routeOneLine =
+        r.path !== '' ? '<strong style="color:var(--text)">' + r.path + '</strong> · ' + r.rest : r.rest;
+
+      const opt = el('button', 'leg-option');
+      opt.type = 'button';
+
+      const radio = el('span', 'lo-radio', '');
+      const mid = el('div', 'lo-mid');
+      const air = el('div', 'lo-air');
+      air.innerHTML =
+        '<span class="airline-dot" style="background:' + f.color + '">' + f.code + '</span><span>' + f.airline + '</span>';
+      if (f.tag) {
+        const tg = el('span', 'driver spon', f.tag);
+        tg.style.marginLeft = '6px';
+        air.appendChild(tg);
+      }
+      const meta = el('div', 'lo-meta');
+      meta.innerHTML =
+        (t.dep || '—') + ' → ' + (t.arr || '—') + '<br>' + routeOneLine;
+
+      mid.appendChild(air);
+      mid.appendChild(meta);
+
+      const badges = el('div', 'lo-badges');
+      if (f.drivers && f.drivers.length) {
+        f.drivers.forEach((d) => {
+          let c = 'driver';
+          if (d === 'Más rápido') c += ' speed';
+          if (d === 'Valija') c += ' bag';
+          if (d === 'Promocionado') c += ' spon';
+          badges.appendChild(el('span', c, d));
+        });
+        mid.appendChild(badges);
+      }
+
+      const priceCol = el('div', 'lo-price');
+      if (mode === 'combined') {
+        priceCol.innerHTML =
+          '<div class="price-main">' + fmt(f.price) + '</div>' + '<div class="price-delta">Total</div>';
+      } else if (mode === 'outbound') {
+        priceCol.innerHTML =
+          '<div class="price-main">' + fmt(f.price) + '</div>' + '<div class="price-delta">Ida</div>';
+      } else {
+        let deltaHtml = '';
+        if (delta != null && delta !== 0) {
+          const cls = delta > 0 ? 'up' : 'down';
+          const sign = delta > 0 ? '+' : '−';
+          deltaHtml =
+            '<div class="price-delta ' + cls + '">' + sign + fmt(Math.abs(delta)) + ' vs. combo</div>';
+        } else if (delta === 0) {
+          deltaHtml = '<div class="price-delta">= combo</div>';
+        }
+        priceCol.innerHTML =
+          '<div class="price-main">' + fmt(total) + '</div>' + '<div class="price-delta">Total</div>' + deltaHtml;
+      }
+
+      opt.appendChild(radio);
+      opt.appendChild(mid);
+      opt.appendChild(priceCol);
+
+      opt.addEventListener('click', () => {
+        picked = f;
+        buttons.forEach((b) => b.classList.remove('selected'));
+        opt.classList.add('selected');
+        confirmBtn.disabled = false;
+        scrollBottom();
+      });
+
+      buttons.push(opt);
+      list.appendChild(opt);
+    });
+
+    const foot = el('div', 'leg-footer');
+    const confirmBtn = el('button', 'btn-confirm', btnLabel);
+    confirmBtn.type = 'button';
+    confirmBtn.disabled = true;
+    confirmBtn.addEventListener('click', () => {
+      if (picked) onSelect(picked);
+    });
+    foot.appendChild(confirmBtn);
+
+    railInner.appendChild(list);
+    railInner.appendChild(foot);
+    rail.appendChild(railInner);
+    wrap.appendChild(rail);
+    thread.appendChild(wrap);
+    scrollBottom();
+  }
+
+  function renderCallout(text) {
+    const row = el('div', 'row');
+    row.appendChild(el('div', 'callout', text));
+    thread.appendChild(row);
+    scrollBottom();
+  }
+
+  function splitTimesForVisual(timeStr) {
+    const parts = String(timeStr).split(/\s*[–—-]\s*/);
+    return { dep: (parts[0] || '').trim(), arr: (parts[1] || '').trim() };
+  }
+
+  function airportsFromRoute(routeStr) {
+    const first = String(routeStr).split(/\s*·\s*/)[0].trim();
+    const p = first.split(/\s*→\s*|\s*->\s*/);
+    return { from: (p[0] || '').trim(), to: (p[1] || '').trim() };
+  }
+
+  function routeRest(routeStr) {
+    const bits = String(routeStr).split(/\s*·\s*/);
+    return bits.length > 1 ? bits.slice(1).join(' · ') : '';
+  }
+
+  /** Resumen visual ida + vuelta (poco texto, foco en horarios y aeropuertos) */
+  function renderComboVisualSummary(outbound, inbound, total, deltaShort) {
+    const row = el('div', 'row');
+    const wrap = el('div', 'combo-visual-wrap');
+    const to = splitTimesForVisual(outbound.time);
+    const ti = splitTimesForVisual(inbound.time);
+    const ao = airportsFromRoute(outbound.route);
+    const ai = airportsFromRoute(inbound.route);
+    const restO = routeRest(outbound.route);
+    const restI = routeRest(inbound.route);
+
+    const strip =
+      deltaShort ||
+      'Ida y vuelta por separado · cambios según aerolínea · 1 adulto';
+
+    wrap.innerHTML =
+      '<div class="combo-visual" role="group" aria-label="Itinerario combinado">' +
+      '<div class="cv-total">' +
+      '<div class="cv-total-label">Total del viaje armado</div>' +
+      '<div class="cv-total-amount">' +
+      fmt(total) +
+      '</div>' +
+      '<div class="cv-total-meta">BUE ↔ BRC · 23–30 abr 2026</div>' +
+      '</div>' +
+      '<div class="cv-legs">' +
+      '<div class="cv-leg cv-leg--ida">' +
+      '<div class="cv-leg-tag"><span style="width:6px;height:6px;border-radius:50%;background:var(--accent);display:inline-block"></span> Ida</div>' +
+      '<div class="cv-air">' +
+      '<span class="cv-dot" style="background:' +
+      outbound.color +
+      '">' +
+      outbound.code +
+      '</span>' +
+      '<span class="cv-air-name">' +
+      outbound.airline +
+      '</span>' +
+      '</div>' +
+      '<div class="cv-ap"><span class="cv-ap-code">' +
+      ao.from +
+      '</span><span class="cv-ap-time">' +
+      to.dep +
+      '</span></div>' +
+      '<div class="cv-ap"><span class="cv-ap-code">' +
+      ao.to +
+      '</span><span class="cv-ap-time">' +
+      to.arr +
+      '</span></div>' +
+      '<div class="cv-route-line">' +
+      restO +
+      '</div>' +
+      '</div>' +
+      '<div class="cv-bridge">' +
+      '<div class="cv-bridge-line" aria-hidden="true"></div>' +
+      '<div class="cv-plane" aria-hidden="true">✈</div>' +
+      '<div class="cv-bridge-line" aria-hidden="true"></div>' +
+      '</div>' +
+      '<div class="cv-leg cv-leg--vuelta">' +
+      '<div class="cv-leg-tag"><span style="width:6px;height:6px;border-radius:50%;background:var(--leg2);display:inline-block"></span> Vuelta</div>' +
+      '<div class="cv-air">' +
+      '<span class="cv-dot" style="background:' +
+      inbound.color +
+      '">' +
+      inbound.code +
+      '</span>' +
+      '<span class="cv-air-name">' +
+      inbound.airline +
+      '</span>' +
+      '</div>' +
+      '<div class="cv-ap"><span class="cv-ap-code">' +
+      ai.from +
+      '</span><span class="cv-ap-time">' +
+      ti.dep +
+      '</span></div>' +
+      '<div class="cv-ap"><span class="cv-ap-code">' +
+      ai.to +
+      '</span><span class="cv-ap-time">' +
+      ti.arr +
+      '</span></div>' +
+      '<div class="cv-route-line">' +
+      restI +
+      '</div>' +
+      '</div>' +
+      '</div>' +
+      '<div class="cv-strip">' +
+      strip +
+      '</div>' +
+      '</div>';
+
+    row.appendChild(wrap);
+    thread.appendChild(row);
+    scrollBottom();
+  }
+
+  function refreshBoard() {
+    const p = state.phase;
+    if (p === 'gate' || p === 'combined_view') {
+      renderTripBoard({ show: false });
+      return;
+    }
+    if (p === 'pick_outbound') {
+      renderTripBoard({ show: true, idaFocus: true, vueltaFocus: false, idaDone: false, vueltaDone: false });
+    }
+    if (p === 'pick_inbound') {
+      renderTripBoard({ show: true, idaFocus: false, vueltaFocus: true, idaDone: true, vueltaDone: false });
+    }
+    if (p === 'recap') {
+      renderTripBoard({ show: true, idaFocus: false, vueltaFocus: false, idaDone: true, vueltaDone: true });
+    }
+  }
+
+  function clearChat() {
+    thread.innerHTML = '';
+  }
+
+  function runGate() {
+    setStep('Modo v3: conversación + lista + confirmar');
+    renderTripBoard({ show: false });
+    renderBubble(
+      'Ya tengo tu búsqueda: <strong>Buenos Aires → Bariloche</strong>, <strong>23–30 abr 2026</strong>, 1 adulto, económico. ' +
+      'En SOFIA podés ver esto de dos maneras que conviven en el mismo chat:',
+      'bot'
+    );
+    renderBubble(
+      '• <strong>Todo junto</strong>: precio cerrado ida+vuelta en cards (rápido, como el default del sitio).<br>' +
+      '• <strong>Armalo conmigo (v3)</strong>: <strong>lista vertical</strong> por tramo + <strong>botón Confirmar</strong> + barra de pasos arriba. Primero la ida; recién después la vuelta con totales claros. Menos scroll horizontal y menos errores de toque.',
+      'bot'
+    );
+    renderChips(
+      [
+        { label: 'Armalo conmigo (lista ida → vuelta)', primary: true },
+        { label: 'Mostrame todo junto (ida+vuelta cerrada)', primary: false },
+      ],
+      (label) => {
+        if (label.indexOf('Armalo') >= 0) {
+          renderBubble('Quiero armarlo en dos tramos con la lista y confirmar.', 'user');
+          state.phase = 'pick_outbound';
+          state.outbound = null;
+          state.inbound = null;
+          runBuilderIda();
+        } else {
+          renderBubble('Mostrame opciones con precio todo junto.', 'user');
+          state.phase = 'combined_view';
+          runCombined();
+        }
+      }
+    );
+  }
+
+  function runBuilderIda() {
+    clearChat();
+    setStep('Arma tu vuelo · Tramo 1 (ida) — elegí y confirmá');
+    refreshBoard();
+
+    renderBubble(
+      'Perfecto. Arriba está la <strong>barra de pasos</strong>. Elegí una fila de <strong>ida</strong> y tocá <strong>Confirmar esta ida</strong> abajo. La vuelta aparece recién después — así separamos tramos sin toques accidentales.',
+      'bot'
+    );
+
+    renderInsight(
+      'Para anclar expectativas: en esta ruta los precios de ida suelen arrancar cerca de <strong>' + fmt(outboundFlights[0].price) + '</strong> ' +
+      'y el combo más barato que vimos en búsquedas recientes ronda <strong>' + fmt(cheapestTotal) + '</strong>. ' +
+      'Después de la ida te voy a mostrar vueltas con el <strong>total del viaje</strong> y la diferencia vs. ese combo.'
+    );
+
+    renderChips(
+      [
+        { label: 'Solo salidas desde Aeroparque', primary: false },
+        { label: 'Mostrá la más barata primero', primary: true },
+      ],
+      (label) => {
+        renderBubble(label + '.', 'user');
+        renderBubble('En producción eso refinanía la tool de vuelos; acá el orden sigue siendo el del mock.', 'bot');
+      }
+    );
+
+    renderFlightCards(outboundFlights, {
+      mode: 'outbound',
+      legClass: '',
+      onSelect: (f) => {
+        state.outbound = f;
+        renderBubble('Cierro el tramo de ida: ' + f.airline + ', ' + f.time + '.', 'user');
+        runBuilderVuelta();
+      },
+    });
+  }
+
+  function runBuilderVuelta() {
+    clearChat();
+    state.phase = 'pick_inbound';
+    setStep('Arma tu vuelo · Tramo 2 (vuelta) — elegí y confirmá');
+    refreshBoard();
+
+    renderBubble(
+      'Listo: la ida quedó fijada. Ahora el paso <strong>2 · Vuelta</strong> está activo. ' +
+      'Cada fila muestra el <strong>total del viaje</strong> con tu ida ya elegida; confirmá con el botón inferior.',
+      'bot'
+    );
+
+    renderInsight(
+      'Ojo con el aeropuerto de llegada a Buenos Aires: <strong>EZE vs AEP</strong> cambia traslados y a veces el precio. ' +
+      'Si querés, después podemos afinar con filtros (esto sería otra interacción “qualified” para métricas).'
+    );
+
+    renderFlightCards(inboundFlights, {
+      mode: 'inbound',
+      legClass: 'leg-2',
+      outboundPrice: state.outbound.price,
+      showDeltaBase: cheapestTotal,
+      onSelect: (f) => {
+        state.inbound = f;
+        renderBubble('Cierro la vuelta: ' + f.airline + ', ' + f.time + '.', 'user');
+        runRecap();
+      },
+    });
+
+    renderChips([{ label: 'Volver y cambiar la ida', primary: false }], () => {
+      renderBubble('Quiero cambiar la ida.', 'user');
+      state.phase = 'pick_outbound';
+      state.outbound = null;
+      state.inbound = null;
+      runBuilderIda();
+    });
+  }
+
+  function runRecap() {
+    clearChat();
+    state.phase = 'recap';
+    setStep('Resumen + cierre conversacional');
+    refreshBoard();
+
+    const total = state.outbound.price + state.inbound.legPrice;
+    const delta = total - cheapestTotal;
+    let deltaStrip = '';
+    if (delta > 0) {
+      deltaStrip = '+ ' + fmt(delta) + ' vs. combo más barato · tramos separados · 1 adulto';
+    } else if (delta < 0) {
+      deltaStrip = 'Ahorro ' + fmt(Math.abs(delta)) + ' vs. combo · tramos separados · 1 adulto';
+    } else {
+      deltaStrip = 'Mismo precio que el combo más barato · tramos separados · 1 adulto';
+    }
+
+    renderBubble(
+      'Listo, así quedó tu <strong>ida + vuelta</strong>. Revisá el resumen visual y seguí cuando quieras.',
+      'bot'
+    );
+
+    renderComboVisualSummary(state.outbound, state.inbound, total, deltaStrip);
+
+    renderBubble(
+      'Cambios y cancelaciones: suelen gestionarse <strong>por tramo</strong> según cada aerolínea.',
+      'bot'
+    );
+
+    renderChips(
+      [
+        { label: 'Ir al checkout en Despegar', primary: true },
+        { label: 'Cambiar solo la vuelta', primary: false },
+        { label: 'Rearmar desde la ida', primary: false },
+      ],
+      (label) => {
+        if (label.indexOf('checkout') >= 0) {
+          renderBubble('Listo, al checkout.', 'user');
+          renderBubble('En producción abriría checkout web/app con esta selección. <em>(Mockup sin URL.)</em>', 'bot');
+          renderCallout('Atribución: combinar tap en CTA + mensaje o chip (“qualified chat”) como en el doc de producto.');
+        }
+        if (label.indexOf('vuelta') >= 0) {
+          state.inbound = null;
+          state.phase = 'pick_inbound';
+          runBuilderVuelta();
+        }
+        if (label.indexOf('ida') >= 0) {
+          state.outbound = null;
+          state.inbound = null;
+          state.phase = 'pick_outbound';
+          runBuilderIda();
+        }
+      }
+    );
+  }
+
+  function runCombined() {
+    clearChat();
+    setStep('Vista combinada (todo junto)');
+    renderTripBoard({ show: false });
+    renderBubble(
+      'Acá van <strong>cuatro opciones</strong> en filas con precio ida+vuelta cerrado. Los badges son <strong>drivers</strong> (por qué destacamos cada opción), distintos de los chips de filtro.',
+      'bot'
+    );
+    renderFlightCards(combinedFlights, {
+      mode: 'combined',
+      legClass: '',
+      onSelect: (f) => {
+        renderBubble('Me llevo la opción ' + f.airline + ' por ' + fmt(f.price) + '.', 'user');
+        renderBubble('Genial — en vivo te enviaría al checkout con esa opción combinada.', 'bot');
+      },
+    });
+    renderChips(
+      [
+        { label: 'Prefiero armar ida y vuelta con lista', primary: true },
+        { label: 'Filtrar directos', primary: false },
+      ],
+      (label) => {
+        if (label.indexOf('lista') >= 0) {
+          renderBubble('Paso al modo lista (ida → vuelta).', 'user');
+          state.phase = 'pick_outbound';
+          state.outbound = null;
+          state.inbound = null;
+          runBuilderIda();
+        } else {
+          renderBubble('Solo directos.', 'user');
+          renderBubble('Mock: en producción re-busca con filtro.', 'bot');
+        }
+      }
+    );
+  }
+
+  document.getElementById('btnReset').addEventListener('click', () => {
+    state = { phase: 'gate', outbound: null, inbound: null };
+    clearChat();
+    runGate();
+  });
+
+  runGate();
+})();
+  </script>
+</body>
+</html>

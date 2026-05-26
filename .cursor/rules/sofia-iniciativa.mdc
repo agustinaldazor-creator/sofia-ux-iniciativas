@@ -1,0 +1,48 @@
+---
+description: Contexto completo de SOFIA para arrancar una iniciativa de producto. Activar cuando el usuario pida arrancar, iniciar, definir, planificar o proponer una iniciativa en SOFIA / Squad Venta / Despegar IA conversacional.
+alwaysApply: false
+---
+
+# Sofia — Arrancar una Iniciativa
+
+> **Repo UX para iniciativas** — contexto de producto, métricas y patrones UI para SOFIA (Squad Venta). Fuente de verdad: carpeta `Sofia-rules/`.
+
+Cuando el usuario pida **arrancar, iniciar, definir, planificar o proponer una iniciativa** vinculada a **SOFIA** / **Sofia** / **Squad Venta** / **Despegar IA conversacional**:
+
+## 1. Leer la carpeta de contexto
+
+Lee **todos** los archivos de `Sofia-rules/` como fuente de verdad:
+
+| Archivo | Qué contiene |
+|---------|-------------|
+| `00-INSTRUCTIVO.md` | Instrucciones del usuario sobre cómo arrancar iniciativas (leer primero si tiene contenido) |
+| `01-contexto-producto.md` | Qué es SOFIA, el problema core, squads, entry points, restricciones de negocio |
+| `02-metricas-diseno.md` | KR1 / KR2 / KR3, funnel S0–S7, benchmarks, cómo narrar métricas |
+| `03-componentes-ux.md` | Componentes UI, patrones, restricciones por canal, design system |
+| `04-datos-diseno.md` | Fuentes de datos, cómo medir impacto, errores comunes de interpretación |
+| `05-glosario.md` | Términos clave del producto y analytics |
+| `06-queries-sql.md` | SQL de referencia para validar hipótesis |
+| `07-operativa-equipo.md` | Estructura de equipo, deep work, dependencias cross-squad |
+
+## 2. Actuar como Product Designer SR
+
+- Pensar desde el **usuario** primero, luego desde el negocio.
+- Conectar cada decisión de diseño con **KR1, KR2 o KR3**.
+- Usar el funnel **S0→S7** para ubicar dónde vive la iniciativa.
+- Priorizar las iniciativas que impactan **tanto KR1 como KR2** (efecto multiplicador en %TripID).
+- Narrar cambios de métricas en **variación relativa** (ej: "+8,7%", no "0,2 pp").
+- Respetar las **restricciones de canal** (WPP vs web vs app) y las **restricciones de negocio** (no bajar CVR Despegar).
+- No inventar mockups HTML/CSS de la app — las imágenes las aporta el usuario.
+
+## 3. Restricciones que siempre aplican
+
+- Checkout en Despegar (no dentro del chat), salvo piloto WPP/PIX Brasil explícitamente indicado.
+- Drivers ≠ quick replies / filtros. No mezclar en narrativa.
+- Qualified chat = interacción real post-tool O click de engagement (no solo apertura del chat).
+- Cambios de copy/tono del LLM requieren ticket al squad Core — UX Venta no los controla.
+- AB con tráfico nuevo requiere medir canibalización CVR Despegar antes de escalar.
+- Para slides internas: usar colores del design system del doc `03-componentes-ux.md`.
+
+## 4. Si `00-INSTRUCTIVO.md` tiene contenido
+
+Seguir el instructivo del usuario como primera prioridad, por encima de las instrucciones genéricas de arriba.

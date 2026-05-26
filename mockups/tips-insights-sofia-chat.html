@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>SOFIA — Tips & Insights in-chat · Eva UI</title>
+  <script>
+    (function () {
+      var base = location.href.replace(/[^/]*$/, "");
+      ["eva-core.min.css", "eva.min.css"].forEach(function (file) {
+        var link = document.createElement("link");
+        link.rel = "stylesheet";
+        link.href = base + "eva/" + file;
+        document.head.appendChild(link);
+      });
+    })();
+  </script>
+  <style>
+    /* Shell del mock — layout conversacional (SOFIA no tiene componente chat en Eva) */
+    :root {
+      --mock-bg: #f1f5f9;
+      --mock-user: var(--brand-primary-3, #4300d2);
+    }
+    body { margin: 0; background: var(--mock-bg); }
+    .mock-shell {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 20px 16px 48px;
+      display: grid;
+      grid-template-columns: 300px 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+    @media (max-width: 920px) {
+      .mock-shell { grid-template-columns: 1fr; }
+      .mock-side { order: 2; position: static; }
+    }
+    .mock-side {
+      position: sticky;
+      top: 16px;
+      background: #fff;
+      border-radius: 8px;
+      padding: 16px;
+      border: 1px solid var(--color-neutral-300, #e2e8f0);
+    }
+    .mock-side h2 { margin: 0 0 8px; }
+    .mock-side h3 {
+      margin: 14px 0 6px;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--color-neutral-600, #64748b);
+    }
+    .mock-badge {
+      display: inline-block;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      margin: 0 4px 4px 0;
+      background: var(--brand-primary-1, #ede9fe);
+      color: var(--brand-primary-3, #4300d2);
+    }
+    .mock-scenario-list { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
+    .mock-scenario-btn {
+      font-family: inherit;
+      font-size: 12px;
+      text-align: left;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--color-neutral-300);
+      background: var(--color-neutral-100, #f8fafc);
+      cursor: pointer;
+      width: 100%;
+    }
+    .mock-scenario-btn.active {
+      background: var(--brand-primary-3);
+      color: #fff;
+      border-color: var(--brand-primary-3);
+    }
+    .mock-scenario-btn .sub { display: block; font-size: 10px; opacity: 0.85; margin-top: 2px; }
+    .mock-anno {
+      margin-top: 12px;
+      padding: 10px 12px;
+      background: var(--color-neutral-100);
+      border-left: 3px solid var(--brand-primary-3);
+      font-size: 12px;
+    }
+    .mock-chat {
+      background: #fff;
+      border-radius: 8px;
+      border: 1px solid var(--color-neutral-300);
+      min-height: 78vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .mock-chat-header {
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--color-neutral-300);
+    }
+    .mock-thread {
+      flex: 1;
+      padding: 16px 18px 24px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      background: linear-gradient(180deg, #eef2f7 0%, #fff 120px);
+    }
+    .mock-row { display: flex; flex-direction: column; gap: 8px; max-width: 100%; }
+    .mock-row.user { align-items: flex-end; }
+    .mock-user-bubble {
+      max-width: min(100%, 520px);
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: var(--mock-user);
+      color: #fff;
+      font-size: 14px;
+    }
+    .mock-compose { max-width: min(100%, 540px); align-self: flex-start; }
+    .mock-insight-sep {
+      border: none;
+      border-top: 1px dashed var(--color-neutral-300);
+      margin: 10px 0;
+    }
+    .mock-insight-line {
+      display: flex;
+      gap: 8px;
+      align-items: flex-start;
+    }
+    .mock-insight-line .eva-3-icon { flex-shrink: 0; margin-top: 2px; color: var(--brand-primary-3); }
+    .mock-block { max-width: min(100%, 540px); align-self: flex-start; width: 100%; }
+    .mock-tags { display: flex; flex-wrap: wrap; gap: 8px; max-width: 540px; }
+    .mock-flight-inner { min-width: 248px; }
+    .mock-flight-air {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .mock-flight-air-dot {
+      width: 32px; height: 32px; border-radius: 8px;
+      display: grid; place-items: center;
+      font-size: 10px; font-weight: 700; color: #fff;
+    }
+    .mock-flight-price {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--color-neutral-300);
+    }
+    .mock-date-card { min-width: 132px; text-align: left; cursor: pointer; transition: transform 0.15s, box-shadow 0.15s; }
+    .mock-date-card:hover { transform: translateY(-2px); }
+    .mock-date-card.-best {
+      outline: 3px solid var(--color-success-500);
+      box-shadow: 0 8px 24px rgba(22, 163, 74, 0.22);
+      transform: scale(1.03);
+      background: linear-gradient(180deg, #ecfdf5 0%, #fff 48%) !important;
+    }
+    /* Bloque TIP — protagonista del mock (fase 1 nearby_dates) */
+    .mock-tip-block {
+      max-width: min(100%, 540px);
+      align-self: flex-start;
+      width: 100%;
+      border: 2px solid var(--color-success-500, #16a34a);
+      border-radius: 12px;
+      background: linear-gradient(165deg, #ecfdf5 0%, #f0fdf4 35%, #fff 100%);
+      box-shadow: 0 10px 32px rgba(22, 163, 74, 0.14);
+      overflow: hidden;
+    }
+    .mock-tip-block + .mock-flights-section { opacity: 0.92; }
+    .mock-tip-head {
+      padding: 14px 16px 10px;
+      border-bottom: 1px solid #bbf7d0;
+      background: rgba(255, 255, 255, 0.55);
+    }
+    .mock-tip-head-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px 12px;
+      margin-bottom: 6px;
+    }
+    .mock-tip-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #fff;
+      background: var(--color-success-600, #16a34a);
+      padding: 5px 10px;
+      border-radius: 6px;
+    }
+    .mock-tip-save {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--color-success-700, #15803d);
+      margin-left: auto;
+    }
+    .mock-tip-body { padding: 12px 12px 16px; }
+    .mock-tip-block .eva-3-carousel { max-width: 100%; padding-left: 0; }
+    .mock-tip-block .carousel-title-container { display: none; }
+    .mock-tip-cta {
+      padding: 0 16px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+    .mock-tip-foot {
+      flex: 1;
+      min-width: 140px;
+      font-size: 11px;
+      color: var(--color-neutral-600, #64748b);
+      margin: 0;
+    }
+    .mock-flights-section { max-width: min(100%, 540px); width: 100%; align-self: flex-start; }
+    .mock-flights-section .carousel-title-container h6 {
+      color: var(--color-neutral-600);
+      font-weight: 500;
+    }
+    .mock-badge.-tip {
+      background: #dcfce7;
+      color: #166534;
+      border: 1px solid #86efac;
+    }
+    .mock-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding: 10px 18px;
+      border-top: 1px solid var(--color-neutral-300);
+      font-size: 11px;
+      color: var(--color-neutral-600);
+      background: var(--color-neutral-100);
+    }
+    [data-panel] { display: none; }
+    [data-panel].active { display: flex; flex-direction: column; gap: 12px; }
+    /* Carousel Eva: asegurar scroll horizontal visible en mock */
+    .mock-block.eva-3-carousel .cards-container-list { overflow-x: auto !important; -webkit-overflow-scrolling: touch; }
+    .mock-block.eva-3-carousel .list-container { display: flex !important; flex-wrap: nowrap; }
+    .mock-block.eva-3-carousel .card-item { flex: 0 0 auto; }
+    .mock-block.eva-3-carousel .card-item-link-container { display: block; }
+    .mock-loading { padding: 24px; color: var(--color-neutral-600, #64748b); }
+  </style>
+</head>
+<body>
+  <div class="mock-shell">
+    <aside class="mock-side">
+      <span class="mock-badge">Eva UI v3</span>
+      <span class="mock-badge">Sofia Insights</span>
+      <span class="mock-badge -tip">★ Tip fechas ±3d</span>
+      <h2 class="eva-3-h5">Tips & Insights in-chat</h2>
+      <p class="eva-3-body-2">Componentes Eva UI · research consolidado mayo 2026</p>
+      <p class="eva-3-caption -eva-3-mt-sm">KR2 · S4–S5 · engagement post-tool</p>
+
+      <h3>Escenarios</h3>
+      <div class="mock-scenario-list" id="scenarioList"></div>
+
+      <div class="mock-anno">
+        <strong class="eva-3-overline-2">Nota de diseño</strong>
+        <p class="eva-3-body-2 -eva-3-mt-sm" id="annoText">Seleccioná un escenario.</p>
+      </div>
+
+      <h3>Componentes Eva</h3>
+      <ul class="eva-3-body-2">
+        <li><code class="eva-3-caption">eva-3-card</code> — compose + cards vuelo</li>
+        <li><code class="eva-3-caption">eva-3-message</code> — warning crítico</li>
+        <li><code class="eva-3-caption">eva-3-carousel</code> — rails horizontales</li>
+        <li><code class="eva-3-caption">eva-3-driver</code> — badges en card</li>
+        <li><code class="eva-3-caption">eva-3-tag</code> — filtros post-búsqueda</li>
+        <li><code class="eva-3-caption">eva-3-btn</code> — CTA comprar</li>
+      </ul>
+    </aside>
+
+    <main class="mock-chat">
+      <header class="mock-chat-header">
+        <h1 class="eva-3-h4">SOFIA · Vuelos</h1>
+        <p class="eva-3-caption -eva-3-mt-sm">Buenos Aires → Bariloche · 18 abr · 1 adulto · Ida y vuelta</p>
+      </header>
+
+      <div class="mock-thread" id="thread">
+        <!-- 1: Insight compact contexto -->
+        <div data-panel="1">
+          <div class="mock-row user">
+            <div class="mock-user-bubble eva-3-body-2">Quiero volar a Bariloche el 18 de abril</div>
+          </div>
+          <div class="mock-row">
+            <div class="eva-3-card -shadow-line -eva-3-p-md mock-compose">
+              <p class="eva-3-body-1">Encontré <strong>12 vuelos</strong> para tu fecha. Te dejo las mejores opciones:</p>
+              <hr class="mock-insight-sep" />
+              <div class="mock-insight-line">
+                <i class="eva-3-icon-info-circle-filled"></i>
+                <p class="eva-3-body-2">Para BRC en abril estos precios están <strong>bien</strong> — suelen estar ~20% más caros en temporada alta.</p>
+              </div>
+            </div>
+          </div>
+          <div id="carousel-1" class="mock-block"><p class="mock-loading eva-3-body-2">Cargando resultados…</p></div>
+          <div class="mock-tags -eva-3-mt-sm">
+            <span class="eva-3-tag"><span class="tag-text">Solo directos</span></span>
+            <span class="eva-3-tag"><span class="tag-text">Con equipaje</span></span>
+            <span class="eva-3-tag"><span class="tag-text">Ver más</span></span>
+          </div>
+        </div>
+
+        <!-- 2: Trade-off -->
+        <div data-panel="2">
+          <div class="mock-row user">
+            <div class="mock-user-bubble eva-3-body-2">Vuelos a Bariloche 18/4</div>
+          </div>
+          <div class="mock-row">
+            <div class="eva-3-card -shadow-line -eva-3-p-md mock-compose">
+              <p class="eva-3-body-1">Acá van <strong>4 opciones</strong> que equilibran precio y tiempo:</p>
+              <hr class="mock-insight-sep" />
+              <div class="mock-insight-line">
+                <i class="eva-3-icon-info-circle-filled"></i>
+                <p class="eva-3-body-2">Los <strong>directos</strong> cuestan ~US$400 más pero ahorrás <strong>7 h</strong> de viaje en total.</p>
+              </div>
+            </div>
+          </div>
+          <div id="carousel-2" class="mock-block"></div>
+          <div class="mock-tags -eva-3-mt-sm">
+            <span class="eva-3-tag"><span class="tag-text">Solo directos</span></span>
+            <span class="eva-3-tag"><span class="tag-text">Ver más</span></span>
+          </div>
+        </div>
+
+        <!-- 3: Warning -->
+        <div data-panel="3">
+          <div class="mock-row user">
+            <div class="mock-user-bubble eva-3-body-2">Bariloche 18 abril ida y vuelta</div>
+          </div>
+          <div class="eva-3-message -warning-secondary -no-title mock-block">
+            <div class="message-icon-container">
+              <i class="eva-3-icon-warning-filled message-icon"></i>
+            </div>
+            <div class="message-body">
+              <div class="eva-3-body-2 message-text">
+                <strong>Escala larga en la vuelta.</strong> El JetSMART más barato tiene <strong>4 h de escala</strong> en Ezeiza — no se ve a primera vista en la card.
+              </div>
+            </div>
+          </div>
+          <div class="mock-row">
+            <div class="eva-3-card -shadow-line -eva-3-p-md mock-compose">
+              <p class="eva-3-body-1">Te muestro <strong>4 vuelos</strong>; el más económico tiene ese detalle en la vuelta:</p>
+            </div>
+          </div>
+          <div id="carousel-3" class="mock-block"></div>
+        </div>
+
+        <!-- 4: Sin insight -->
+        <div data-panel="4">
+          <div class="mock-row user">
+            <div class="mock-user-bubble eva-3-body-2">Vuelo a Mendoza mañana</div>
+          </div>
+          <div class="mock-row">
+            <div class="eva-3-card -shadow-line -eva-3-p-md mock-compose">
+              <p class="eva-3-body-1">Encontré <strong>8 vuelos</strong> para mañana. Estas son las opciones más convenientes:</p>
+            </div>
+          </div>
+          <div id="carousel-4" class="mock-block"></div>
+          <div class="mock-tags -eva-3-mt-sm">
+            <span class="eva-3-tag"><span class="tag-text">Ver más</span></span>
+          </div>
+        </div>
+
+        <!-- 5: Tip fechas ±3d (protagonista) -->
+        <div data-panel="5" class="active">
+          <div class="mock-row user">
+            <div class="mock-user-bubble eva-3-body-2">Buenos Aires Bariloche 18 abril</div>
+          </div>
+          <div class="mock-row">
+            <div class="eva-3-card -eva-3-shadow-line -eva-3-p-md mock-compose">
+              <p class="eva-3-body-2">Para el <strong>18 abr</strong> hay pocas opciones — mirá el tip de abajo si podés mover la fecha:</p>
+            </div>
+          </div>
+          <div id="dates-5"></div>
+          <div id="carousel-5" class="mock-flights-section"></div>
+        </div>
+
+        <!-- 6: Insight + tip -->
+        <div data-panel="6">
+          <div class="mock-row user">
+            <div class="mock-user-bubble eva-3-body-2">Bariloche 18/4 ida y vuelta</div>
+          </div>
+          <div class="mock-row">
+            <div class="eva-3-card -shadow-line -eva-3-p-md mock-compose">
+              <p class="eva-3-body-1">Solo <strong>3 vuelos</strong> para el 18 — oferta chica para esa fecha:</p>
+              <hr class="mock-insight-sep" />
+              <div class="mock-insight-line">
+                <i class="eva-3-icon-info-circle-filled"></i>
+                <p class="eva-3-body-2">El <strong>miércoles 16</strong> hay <strong>8 opciones</strong> y precios ~15% más bajos en la misma ruta.</p>
+              </div>
+            </div>
+          </div>
+          <div id="dates-6"></div>
+          <div id="carousel-6" class="mock-flights-section"></div>
+        </div>
+
+        <!-- 7: Warning + tip fase 2 -->
+        <div data-panel="7">
+          <div class="mock-row user">
+            <div class="mock-user-bubble eva-3-body-2">BUE → BRC flexible con fechas</div>
+          </div>
+          <div class="eva-3-message -warning-secondary -no-title mock-block">
+            <div class="message-icon-container">
+              <i class="eva-3-icon-warning-filled message-icon"></i>
+            </div>
+            <div class="message-body">
+              <div class="eva-3-body-2 message-text">
+                <strong>Flybondi más barato sin valija.</strong> Si sumás equipaje (+$12k), sale casi igual que Aerolíneas que la incluye.
+              </div>
+            </div>
+          </div>
+          <div class="mock-row">
+            <div class="eva-3-card -shadow-line -eva-3-p-md mock-compose">
+              <p class="eva-3-body-1">Vi que buscás optimizar precio — comparé <strong>±3 días</strong> alrededor del 18:</p>
+            </div>
+          </div>
+          <div id="dates-7"></div>
+          <div id="carousel-7" class="mock-flights-section"></div>
+        </div>
+      </div>
+
+      <div class="mock-legend">
+        <span><strong class="mock-tip-pill" style="margin:0">TIP</strong> bloque fechas ±3d (protagonista)</span>
+        <span><strong>eva-3-card</strong> insight inline</span>
+        <span><strong>eva-3-message</strong> warning</span>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    const SCENARIOS = [
+      { id: 1, title: "Insight compact — contexto", sub: "card + info icon", anno: "Insight nice-to-know dentro de eva-3-card (compose). No usa message separado para no sumar >50px." },
+      { id: 2, title: "Insight compact — trade-off", sub: "Directos vs escalas", anno: "Mismo patrón: body-1 + separador + body-2 con eva-3-icon-info-circle-filled." },
+      { id: 3, title: "Warning — escala oculta", sub: "eva-3-message", anno: "Warning crítico: eva-3-message -warning-secondary -no-title. Nueva unidad perceptual antes del compose." },
+      { id: 4, title: "Sin insight", sub: "Solo card compose", anno: "Silencio cuando no hay valor. Solo eva-3-card con body-1." },
+      { id: 5, title: "★ Tip fechas ±3d", sub: "bloque protagonista", anno: "Tip in-chat como bloque verde destacado: headline + fechas + CTA primario. Vuelos quedan secundarios abajo. Fase 1 nearby_dates." },
+      { id: 6, title: "Insight + tip fechas", sub: "Combinado", anno: "Insight en card + carousel fechas + carousel vuelos." },
+      { id: 7, title: "Warning + tip (fase 2)", sub: "ref tip SERP", anno: "message warning + tip fechas + cards. Preview handoff ref=tip-nearby-dates." }
+    ];
+
+    const FLIGHTS = [
+      { airline: "AR", name: "Aerolíneas", color: "#0ea5e9", time: "07:15 – 09:40", meta: "Directo · 2h 25m", price: "$ 52.400", driver: "Más barato", dVariant: "-benefits" },
+      { airline: "FO", name: "Flybondi", color: "#f97316", time: "06:05 – 12:50", meta: "1 escala · 6h 45m", price: "$ 38.200", driver: "Más barato", dVariant: "-benefits" },
+      { airline: "JA", name: "JetSMART", color: "#dc2626", time: "14:20 – 21:10", meta: "1 escala · 6h 50m", price: "$ 36.900", driver: "", dVariant: "" },
+      { airline: "LA", name: "LATAM", color: "#1d4ed8", time: "10:00 – 12:15", meta: "Directo · 2h 15m", price: "$ 58.100", driver: "Más rápido", dVariant: "-secondary" }
+    ];
+
+    const DATES_5 = [
+      { dow: "Mar 16", day: "16 abr", price: "$ 38.200", delta: "−$ 8.400 vs 18 abr", best: false },
+      { dow: "Mié 17", day: "17 abr", price: "$ 36.900", delta: "−18% · 12 vuelos", best: true },
+      { dow: "Jue 18", day: "18 abr", price: "$ 45.100", delta: "3 vuelos en tu fecha", best: false, current: true },
+      { dow: "Vie 19", day: "19 abr", price: "$ 41.800", delta: "−$ 3.300", best: false }
+    ];
+
+    const DATES_6 = [
+      { dow: "Mié 16", day: "16 abr", price: "$ 36.200", delta: "8 vuelos · −15%", best: true },
+      { dow: "Jue 18", day: "18 abr", price: "$ 45.100", delta: "3 vuelos · tu fecha", best: false, current: true }
+    ];
+
+    const DATES_7 = [
+      { dow: "Mar 16", day: "16 abr", price: "$ 38.200", delta: "−18% desde SERP", best: true },
+      { dow: "Jue 18", day: "18 abr", price: "$ 45.100", delta: "Fecha que elegiste", best: false, current: true }
+    ];
+
+    function flightCard(f, highlight) {
+      const driver = f.driver
+        ? `<span class="eva-3-driver ${f.dVariant} -eva-3-mb-sm"><span class="driver-text">${f.driver}</span></span>`
+        : "";
+      const border = highlight ? ' style="box-shadow: 0 0 0 2px var(--color-warning-500)"' : "";
+      return `
+        <li class="card-item">
+          <div class="card-item-link-container">
+            <div class="eva-3-card -eva-3-shadow-line-hover -eva-3-p-md mock-flight-inner"${border}>
+              ${driver}
+              <div class="mock-flight-air">
+                <span class="mock-flight-air-dot" style="background:${f.color}">${f.airline}</span>
+                <span class="eva-3-h6">${f.name}</span>
+              </div>
+              <p class="eva-3-h5 -eva-3-mb-sm">${f.time}</p>
+              <p class="eva-3-body-2">${f.meta}</p>
+              <div class="mock-flight-price">
+                <span class="eva-3-h5">${f.price}</span>
+                <button type="button" class="eva-3-btn -md -primary">
+                  <em class="btn-text">Comprar</em>
+                </button>
+              </div>
+            </div>
+          </div>
+        </li>`;
+    }
+
+    function renderFlightCarousel(id, highlightIndex, opts) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      opts = opts || {};
+      const items = FLIGHTS.map((f, i) => flightCard(f, i === highlightIndex)).join("");
+      const title = opts.muted
+        ? "Resultados para tu fecha (18 abr)"
+        : "4 resultados · drivers eva-3-driver";
+      el.innerHTML = `
+        <div class="eva-3-carousel mock-block -eva-3-mt-sm">
+          <div class="carousel-title-container -title-align-left">
+            <h6 class="eva-3-h6">${title}</h6>
+          </div>
+          <div class="carousel-cards-container">
+            <div class="cards-container-list">
+              <ul class="list-container">${items}</ul>
+            </div>
+          </div>
+        </div>`;
+    }
+
+    function dateCard(d) {
+      const best = d.best ? " mock-date-card -best" : " mock-date-card";
+      const badge = d.best
+        ? `<span class="eva-3-driver -benefits -eva-3-mb-sm"><span class="driver-text">Mejor precio</span></span>`
+        : (d.current ? `<span class="eva-3-driver -secondary -eva-3-mb-sm"><span class="driver-text">Tu búsqueda</span></span>` : "");
+      const cta = d.best
+        ? `<button type="button" class="eva-3-btn -md -primary -eva-3-fwidth -eva-3-mt-sm">
+             <em class="btn-text">Ver vuelos</em>
+             <i class="eva-3-icon-chevron-right btn-icon"></i>
+           </button>`
+        : "";
+      return `
+        <li class="card-item">
+          <div class="card-item-link-container">
+            <div class="eva-3-card -eva-3-shadow-line-hover -eva-3-p-md${best}" tabindex="0">
+              ${badge}
+              <span class="eva-3-overline-2">${d.dow}</span>
+              <p class="eva-3-h4 -eva-3-mt-sm">${d.day}</p>
+              <p class="eva-3-h5 -eva-3-mt-sm" style="color:var(--color-success-700)">${d.price}</p>
+              <p class="eva-3-body-2 -eva-3-mt-sm">${d.delta}</p>
+              ${cta}
+            </div>
+          </div>
+        </li>`;
+    }
+
+    function renderTipBlock(id, dates, opts) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      opts = opts || {};
+      const best = dates.find(d => d.best);
+      const saveLabel = opts.save || (best ? best.delta.replace(/^−/, "Ahorrá ") : "");
+      const headline = opts.headline || "¿Podés mover la fecha? Hay precios más bajos cerca";
+      const sub = opts.sub || "Equivalente al tip SERP nearby_dates · ventana ±3 días en Sofia";
+      el.innerHTML = `
+        <section class="mock-tip-block" aria-label="Tip fechas alternativas">
+          <header class="mock-tip-head">
+            <div class="mock-tip-head-top">
+              <span class="mock-tip-pill"><i class="eva-3-icon-calendar"></i> Tip</span>
+              <span class="eva-3-driver -benefits"><span class="driver-text">Fechas alternativas</span></span>
+              ${saveLabel ? `<span class="mock-tip-save">${saveLabel.indexOf("Ahorrá") === 0 || saveLabel.indexOf("Hasta") === 0 ? saveLabel : "Hasta " + saveLabel}</span>` : ""}
+            </div>
+            <h3 class="eva-3-h4">${headline}</h3>
+            <p class="eva-3-body-2 -eva-3-mt-sm">${sub}</p>
+          </header>
+          <div class="mock-tip-body">
+            <div class="eva-3-carousel mock-block">
+              <div class="carousel-cards-container">
+                <div class="cards-container-list">
+                  <ul class="list-container">${dates.map(dateCard).join("")}</ul>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="mock-tip-cta">
+            <button type="button" class="eva-3-btn -lg -primary">
+              <i class="eva-3-icon-calendar btn-icon"></i>
+              <em class="btn-text">${best ? "Ver vuelos del " + best.day : "Explorar fechas"}</em>
+            </button>
+            <p class="mock-tip-foot eva-3-caption">${opts.foot || "Umbral ≥4% ahorro · tap en fecha = nueva búsqueda"}</p>
+          </div>
+        </section>`;
+    }
+
+    function boot() {
+      [1, 2, 3, 4].forEach(id => renderFlightCarousel("carousel-" + id, id === 3 ? 1 : -1));
+      [5, 6, 7].forEach(id => renderFlightCarousel("carousel-" + id, id === 3 ? 1 : -1, { muted: true }));
+      renderTipBlock("dates-5", DATES_5, {
+        headline: "Encontré fechas más baratas a ±3 días",
+        save: "Hasta −18%",
+        sub: "Misma ruta BUE → BRC · si tocás una fecha, Sofia busca de nuevo con ese día"
+      });
+      renderTipBlock("dates-6", DATES_6, {
+        headline: "El miércoles 16 conviene más que el 18",
+        save: "−15% + más opciones",
+        sub: "El insight de arriba te lo anticipa — acá elegís la fecha"
+      });
+      renderTipBlock("dates-7", DATES_7, {
+        headline: "Llegaste desde el tip de la SERP — te muestro alternativas",
+        save: "ref tip-nearby-dates",
+        sub: "Fase 2 · handoff desde nearby_dates de Despegar",
+        foot: "Usuario ya reveló flexibilidad de fecha al hacer clic en el tip"
+      });
+      setScenario(5);
+    }
+
+    const list = document.getElementById("scenarioList");
+    const annoText = document.getElementById("annoText");
+
+    SCENARIOS.forEach((s, idx) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "mock-scenario-btn eva-3-body-2" + (s.id === 5 ? " active" : "");
+      btn.dataset.scenario = s.id;
+      btn.innerHTML = `${s.title}<span class="sub">${s.sub}</span>`;
+      btn.addEventListener("click", () => setScenario(s.id));
+      list.appendChild(btn);
+    });
+
+    function setScenario(id) {
+      document.querySelectorAll("[data-panel]").forEach(p => {
+        p.classList.toggle("active", p.dataset.panel === String(id));
+      });
+      document.querySelectorAll(".mock-scenario-btn").forEach(b => {
+        b.classList.toggle("active", b.dataset.scenario === String(id));
+      });
+      const s = SCENARIOS.find(x => x.id === id);
+      if (s) annoText.textContent = s.anno;
+    }
+
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", boot);
+    } else {
+      boot();
+    }
+  </script>
+</body>
+</html>
